@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Processing Video — AI Summarizer{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container container-sm">
+        <div class="processing-card">
+            <div class="processing-header">
+                <div class="processing-spinner" id="mainSpinner">
+                    <div class="spinner-ring"></div>
+                    <i class="fas fa-cogs"></i>
+                </div>
+                <h1 id="processingTitle">Processing Your Video</h1>
+                <p class="processing-subtitle" id="processingSubtitle">
+                    Please wait while our AI analyzes your video...
+                </p>
+            </div>
+
+            <!-- Pipeline Steps -->
+            <div class="pipeline">
+                <div class="pipeline-step" id="step-upload" data-status="completed">
+                    <div class="step-indicator">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-label">Video Uploaded</span>
+                        <span class="step-desc">File received successfully</span>
+                    </div>
+                </div>
+
+                <div class="pipeline-step" id="step-audio" data-status="pending">
+                    <div class="step-indicator">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-label">Extracting Audio</span>
+                        <span class="step-desc">Converting video to audio format</span>
+                    </div>
+                </div>
+
+                <div class="pipeline-step" id="step-transcript" data-status="pending">
+                    <div class="step-indicator">
+                        <i class="fas fa-file-alt"></i>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-label">Generating Transcript</span>
+                        <span class="step-desc">Converting speech to text</span>
+                    </div>
+                </div>
+
+                <div class="pipeline-step" id="step-summary" data-status="pending">
+                    <div class="step-indicator">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-label">Generating Summary</span>
+                        <span class="step-desc">AI is analyzing the content</span>
+                    </div>
+                </div>
+
+                <div class="pipeline-step" id="step-topics" data-status="pending">
+                    <div class="step-indicator">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-label">Extracting Topics</span>
+                        <span class="step-desc">Identifying key concepts</span>
+                    </div>
+                </div>
+
+                <div class="pipeline-step" id="step-complete" data-status="pending">
+                    <div class="step-indicator">
+                        <i class="fas fa-flag-checkered"></i>
+                    </div>
+                    <div class="step-info">
+                        <span class="step-label">All Done!</span>
+                        <span class="step-desc">Your study material is ready</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Overall progress bar -->
+            <div class="overall-progress">
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="overallProgress" style="width: 10%"></div>
+                </div>
+                <span class="progress-text" id="overallText">10%</span>
+            </div>
+
+            <!-- Error state (hidden) -->
+            <div class="processing-error" id="processingError" style="display: none;">
+                <i class="fas fa-exclamation-triangle"></i>
+                <h3>Processing Failed</h3>
+                <p id="errorMessage">An error occurred while processing your video.</p>
+                <div class="error-actions">
+                    <button class="btn btn-primary" onclick="startProcessing()">
+                        <i class="fas fa-redo"></i> Retry
+                    </button>
+                    <a href="{{ url_for('upload') }}" class="btn btn-outline">
+                        <i class="fas fa-upload"></i> Upload New Video
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const videoId = {{ video.id }};
+let pollInterval = null;
+
+const stageMap = {
+    'starting': { step: 'step-upload', progress: 10 },
+    'extracting_audio': { step: 'step-audio', progress: 25 },
+    'extracting_visual': { step: 'step-audio', progress: 25 },
+    'transcribing': { step: 'step-transcript', progress: 45 },
+    'analyzing_visuals': { step: 'step-transcript', progress: 50 },
+    'reading_visuals': { step: 'step-transcript', progress: 55 },
+    'summarizing': { step: 'step-summary', progress: 65 },
+    'extracting_topics': { step: 'step-topics', progress: 80 },
+    'finishing': { step: 'step-complete', progress: 95 },
+    'completed': { step: 'step-complete', progress: 100 },
+};
+
+const stepOrder = ['step-upload', 'step-audio', 'step-transcript', 'step-summary', 'step-topics', 'step-complete'];
+
+function updatePipeline(stage, progress, message) {
+    const info = stageMap[stage];
+    if (!info) return;
+
+    // Adapt step labels if video has no audio or is visual
+    if (['extracting_visual', 'analyzing_visuals', 'reading_visuals'].includes(stage)) {
+        const audioStep = document.getElementById('step-audio');
+        if (audioStep) {
+            const label = audioStep.querySelector('.step-label');
+            const desc = audioStep.querySelector('.step-desc');
+            const icon = audioStep.querySelector('.step-indicator i');
+            if (label) label.textContent = 'Audio & Visual Scan';
+            if (desc) desc.textContent = 'Detected silent / visual video';
+            if (icon) icon.className = 'fas fa-video';
+        }
+        const transStep = document.getElementById('step-transcript');
+        if (transStep) {
+            const label = transStep.querySelector('.step-label');
+            const desc = transStep.querySelector('.step-desc');
+            const icon = transStep.querySelector('.step-indicator i');
+            if (label) label.textContent = 'Visual Content & OCR';
+            if (desc) desc.textContent = 'Extracting on-screen text & slides';
+            if (icon) icon.className = 'fas fa-eye';
+        }
+    }
+
+    if (message) {
+        const sub = document.getElementById('processingSubtitle');
+        if (sub) sub.textContent = message;
+    }
+
+    const currentIdx = stepOrder.indexOf(info.step);
+
+    stepOrder.forEach((stepId, idx) => {
+        const el = document.getElementById(stepId);
+        if (idx < currentIdx) {
+            el.setAttribute('data-status', 'completed');
+        } else if (idx === currentIdx) {
+            el.setAttribute('data-status', stage === 'completed' ? 'completed' : 'active');
+        } else {
+            el.setAttribute('data-status', 'pending');
+        }
+    });
+
+    const pct = progress || info.progress;
+    document.getElementById('overallProgress').style.width = pct + '%';
+    document.getElementById('overallText').textContent = pct + '%';
+}
+
+function pollStatus() {
+    fetch(`/api/status/${videoId}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.stage === 'completed') {
+                updatePipeline('completed', 100);
+                clearInterval(pollInterval);
+                document.getElementById('processingTitle').textContent = 'Processing Complete!';
+                document.getElementById('processingSubtitle').textContent = 'Redirecting to your results...';
+                document.getElementById('mainSpinner').style.display = 'none';
+                setTimeout(() => {
+                    window.location.href = `/result/${videoId}`;
+                }, 1500);
+            } else if (data.stage === 'error') {
+                clearInterval(pollInterval);
+                document.getElementById('mainSpinner').style.display = 'none';
+                document.getElementById('processingError').style.display = 'block';
+                document.getElementById('errorMessage').textContent = data.message || 'An error occurred.';
+                document.querySelector('.pipeline').style.opacity = '0.4';
+            } else {
+                updatePipeline(data.stage, data.progress, data.message);
+            }
+        })
+        .catch(err => {
+            console.error('Status poll error:', err);
+        });
+}
+
+function startProcessing() {
+    document.getElementById('processingError').style.display = 'none';
+    document.querySelector('.pipeline').style.opacity = '1';
+    document.getElementById('mainSpinner').style.display = 'flex';
+    document.getElementById('processingTitle').textContent = 'Processing Your Video';
+    document.getElementById('processingSubtitle').textContent = 'Please wait while our AI analyzes your video...';
+
+    fetch(`/api/start-processing/${videoId}`, { method: 'POST' })
+        .then(r => r.json())
+        .then(() => {
+            pollInterval = setInterval(pollStatus, 2000);
+        })
+        .catch(err => {
+            document.getElementById('processingError').style.display = 'block';
+            document.getElementById('errorMessage').textContent = 'Could not start processing. Please try again.';
+        });
+}
+
+// Auto-start processing
+document.addEventListener('DOMContentLoaded', () => {
+    startProcessing();
+});
+</script>
+{% endblock %}

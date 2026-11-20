@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Video Summarizer & Quiz Generator{% endblock %}</title>
+    <meta name="description" content="Upload educational videos and get AI-generated summaries, key points, and quizzes.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar" id="navbar">
+        <div class="container nav-container">
+            <a href="{{ url_for('index') }}" class="nav-logo">
+                <i class="fas fa-brain"></i>
+                <span>AI Summarizer</span>
+            </a>
+            <div class="nav-links" id="navLinks">
+                <a href="{{ url_for('index') }}" class="nav-link">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                <a href="{{ url_for('upload') }}" class="nav-link">
+                    <i class="fas fa-upload"></i> Upload
+                </a>
+                <a href="{{ url_for('history') }}" class="nav-link">
+                    <i class="fas fa-clock-rotate-left"></i> History
+                </a>
+                <a href="{{ url_for('demo') }}" class="nav-link nav-link-demo">
+                    <i class="fas fa-play-circle"></i> Demo
+                </a>
+                <button type="button" class="nav-engine-btn" id="engineStatusBtn" onclick="openEngineModal()" title="AI Engine Settings">
+                    <span class="engine-dot" id="engineDot"></span>
+                    <span id="engineLabel">AI Engine</span>
+                    <i class="fas fa-sliders-h" style="font-size: 0.75rem; margin-left: 5px;"></i>
+                </button>
+                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle Light/Dark Theme">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                </button>
+            </div>
+            <button type="button" class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container">
+        {% for category, message in messages %}
+        <div class="flash-message flash-{{ category }}">
+            <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }}"></i>
+            <span>{{ message }}</span>
+            <button class="flash-close" onclick="this.parentElement.remove()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <i class="fas fa-brain"></i>
+                    <span>AI Video Summarizer & Quiz Generator</span>
+                </div>
+                <p class="footer-text">AI-Powered Video Study Assistant — Summarize, Learn &amp; Quiz</p>
+                <p class="footer-copy">&copy; {{ now.year if now is defined else 2026 }} All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- AI Engine Settings Modal -->
+    <div class="engine-modal-backdrop" id="engineModalBackdrop" onclick="closeEngineModal(event)">
+        <div class="engine-modal-card" onclick="event.stopPropagation()">
+            <div class="engine-modal-header">
+                <h3><i class="fas fa-microchip"></i> AI Engine Configuration</h3>
+                <button class="engine-modal-close" onclick="closeEngineModal()">&times;</button>
+            </div>
+            <div class="engine-modal-body">
+                <div class="engine-status-banner" id="modalEngineBanner">
+                    <i class="fas fa-spinner fa-spin"></i> Checking engine status...
+                </div>
+
+                <div class="engine-explainer">
+                    <h4><i class="fas fa-shield-alt"></i> Automated AI Processing</h4>
+                    <p>• <strong>Built-in Smart AI Engine (Active):</strong> Automatically transcribes audio and generates accurate, student-friendly summaries, key points, and quizzes on your computer. 100% free and requires no API key.</p>
+                    <p>• <strong>Optional Cloud Key:</strong> You can optionally connect an external Google Gemini key if desired, but it is not required for the app to function.</p>
+                </div>
+
+                <div class="engine-form-group">
+                    <label for="geminiApiKeyInput"><strong>Optional Gemini API Key</strong></label>
+                    <input type="password" id="geminiApiKeyInput" class="form-input" placeholder="Optional: AIzaSy..." autocomplete="off">
+                    <small class="form-help">Optional. The built-in AI engine works automatically without any key.</small>
+                </div>
+                <div id="apiKeyFeedback" class="engine-feedback" style="display: none;"></div>
+            </div>
+            <div class="engine-modal-footer">
+                <button class="btn btn-outline btn-sm" onclick="closeEngineModal()">Close</button>
+                <button class="btn btn-primary btn-sm" id="saveApiKeyBtn" onclick="saveGeminiApiKey()">
+                    <i class="fas fa-check"></i> Save Key
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+    // Engine Status Handler
+    function checkEngineStatus() {
+        fetch('/api/settings/engine-status')
+            .then(r => r.json())
+            .then(data => {
+                const dot = document.getElementById('engineDot');
+                const label = document.getElementById('engineLabel');
+                const banner = document.getElementById('modalEngineBanner');
+                if (data.has_gemini) {
+                    dot.className = 'engine-dot dot-gemini';
+                    label.textContent = 'Gemini AI';
+                    banner.className = 'engine-status-banner banner-gemini';
+                    banner.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Google Gemini AI Active</strong> (Key: ${data.masked_key})`;
+                } else {
+                    dot.className = 'engine-dot dot-local';
+                    label.textContent = 'Smart AI';
+                    banner.className = 'engine-status-banner banner-local';
+                    banner.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Built-in Smart AI Active</strong> (100% Automated — No Key Needed)`;
+                }
+            })
+            .catch(() => {});
+    }
+
+    function openEngineModal() {
+        checkEngineStatus();
+        document.getElementById('engineModalBackdrop').classList.add('modal-open');
+    }
+
+    function closeEngineModal(e) {
+        if (!e || e.target.id === 'engineModalBackdrop' || e.target.classList.contains('engine-modal-close')) {
+            document.getElementById('engineModalBackdrop').classList.remove('modal-open');
+        }
+    }
+
+    function saveGeminiApiKey() {
+        const key = document.getElementById('geminiApiKeyInput').value.trim();
+        const feedback = document.getElementById('apiKeyFeedback');
+        const btn = document.getElementById('saveApiKeyBtn');
+
+        if (!key) {
+            feedback.style.display = 'block';
+            feedback.className = 'engine-feedback feedback-error';
+            feedback.textContent = 'Please paste a valid Gemini API key.';
+            return;
+        }
+
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validating...';
+        feedback.style.display = 'none';
+
+        fetch('/api/settings/api-key', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ api_key: key })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.error) {
+                feedback.style.display = 'block';
+                feedback.className = 'engine-feedback feedback-error';
+                feedback.textContent = data.error;
+            } else {
+                feedback.style.display = 'block';
+                feedback.className = 'engine-feedback feedback-success';
+                feedback.textContent = data.message;
+                checkEngineStatus();
+                setTimeout(() => {
+                    closeEngineModal();
+                    feedback.style.display = 'none';
+                }, 1500);
+            }
+        })
+        .catch(err => {
+            feedback.style.display = 'block';
+            feedback.className = 'engine-feedback feedback-error';
+            feedback.textContent = 'Network error saving API key.';
+        })
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="fas fa-check"></i> Save & Activate';
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', checkEngineStatus);
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

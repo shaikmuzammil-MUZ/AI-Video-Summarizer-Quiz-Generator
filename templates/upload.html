@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Video — AI Summarizer{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container container-sm">
+        <div class="section-header">
+            <h1 class="section-title">Upload Your Video</h1>
+            <p class="section-subtitle">Drag and drop or select a video file to get started</p>
+        </div>
+
+        <div class="upload-card">
+            <form id="uploadForm" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+                <!-- Drag and Drop Zone -->
+                <div class="dropzone" id="dropzone">
+                    <div class="dropzone-content" id="dropzoneContent">
+                        <div class="dropzone-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <h3>Drag & Drop your video here</h3>
+                        <p>or click to browse files</p>
+                        <div class="dropzone-formats">
+                            <span class="format-badge">MP4</span>
+                            <span class="format-badge">MOV</span>
+                            <span class="format-badge">WEBM</span>
+                            <span class="format-badge">AVI</span>
+                            <span class="format-badge">MKV</span>
+                        </div>
+                        <p class="dropzone-limit">Maximum file size: {{ max_size_display | default('2 GB') }}</p>
+                    </div>
+                    <input type="file" name="video" id="videoInput" accept=".mp4,.mov,.webm,.avi,.mkv" hidden>
+                </div>
+
+                <!-- File Preview (hidden until file selected) -->
+                <div class="file-preview" id="filePreview" style="display: none;">
+                    <div class="file-preview-info">
+                        <div class="file-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="file-details">
+                            <span class="file-name" id="fileName">video.mp4</span>
+                            <span class="file-size" id="fileSize">0 MB</span>
+                        </div>
+                        <button type="button" class="file-remove" id="fileRemove" aria-label="Remove file">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="video-preview-container" id="videoPreviewContainer" style="display: none;">
+                        <video id="videoPreview" controls></video>
+                    </div>
+                </div>
+
+                <!-- Upload Progress -->
+                <div class="upload-progress" id="uploadProgress" style="display: none;">
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="progressBar"></div>
+                    </div>
+                    <span class="progress-text" id="progressText">Uploading... 0%</span>
+                </div>
+
+                <!-- Error Message -->
+                <div class="upload-error" id="uploadError" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="errorText"></span>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" class="btn btn-primary btn-lg btn-full" id="uploadBtn" disabled>
+                    <i class="fas fa-upload"></i> Upload & Process Video
+                </button>
+            </form>
+        </div>
+
+        <div class="upload-tip">
+            <i class="fas fa-info-circle"></i>
+            <span>Tip: For best results, upload clear educational videos with good audio quality.</span>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const dropzone = document.getElementById('dropzone');
+    const videoInput = document.getElementById('videoInput');
+    const filePreview = document.getElementById('filePreview');
+    const dropzoneContent = document.getElementById('dropzoneContent');
+    const fileName = document.getElementById('fileName');
+    const fileSize = document.getElementById('fileSize');
+    const fileRemove = document.getElementById('fileRemove');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadError = document.getElementById('uploadError');
+    const errorText = document.getElementById('errorText');
+    const videoPreview = document.getElementById('videoPreview');
+    const videoPreviewContainer = document.getElementById('videoPreviewContainer');
+    const uploadForm = document.getElementById('uploadForm');
+    const uploadProgress = document.getElementById('uploadProgress');
+    const progressBar = document.getElementById('progressBar');
+    const progressText = document.getElementById('progressText');
+
+    const allowedTypes = ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo', 'video/x-matroska'];
+    const maxSize = {{ max_size_bytes | default(2147483648) }};
+    const maxSizeDisplay = "{{ max_size_display | default('2 GB') }}";
+
+    // Drag and drop events
+    dropzone.addEventListener('click', () => videoInput.click());
+
+    dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('dropzone-active');
+    });
+
+    dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('dropzone-active');
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dropzone-active');
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            videoInput.files = files;
+            handleFile(files[0]);
+        }
+    });
+
+    videoInput.addEventListener('change', function() {
+        if (this.files.length > 0) {
+            handleFile(this.files[0]);
+        }
+    });
+
+    function handleFile(file) {
+        // Reset error
+        uploadError.style.display = 'none';
+
+        // Validate type
+        const ext = file.name.split('.').pop().toLowerCase();
+        const validExts = ['mp4', 'mov', 'webm', 'avi', 'mkv'];
+        if (!validExts.includes(ext)) {
+            showError(`Unsupported file format ".${ext}". Please upload: MP4, MOV, WEBM, AVI, or MKV.`);
+            return;
+        }
+
+        // Validate size
+        if (file.size > maxSize) {
+            showError(`File is too large (${formatSize(file.size)}). Maximum size is ${maxSizeDisplay}.`);
+            return;
+        }
+
+        // Show preview
+        fileName.textContent = file.name;
+        fileSize.textContent = formatSize(file.size);
+        dropzoneContent.style.display = 'none';
+        filePreview.style.display = 'block';
+        uploadBtn.disabled = false;
+
+        // Video preview
+        const url = URL.createObjectURL(file);
+        videoPreview.src = url;
+        videoPreviewContainer.style.display = 'block';
+    }
+
+    fileRemove.addEventListener('click', () => {
+        videoInput.value = '';
+        filePreview.style.display = 'none';
+        dropzoneContent.style.display = 'flex';
+        videoPreviewContainer.style.display = 'none';
+        videoPreview.src = '';
+        uploadBtn.disabled = true;
+        uploadError.style.display = 'none';
+    });
+
+    function showError(msg) {
+        errorText.textContent = msg;
+        uploadError.style.display = 'flex';
+        uploadBtn.disabled = true;
+    }
+
+    function formatSize(bytes) {
+        if (bytes < 1024) return bytes + ' B';
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+    }
+
+    // Upload with progress
+    uploadForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const formData = new FormData(this);
+        
+        uploadBtn.disabled = true;
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+        uploadProgress.style.display = 'block';
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', this.action, true);
+
+        xhr.upload.addEventListener('progress', function(e) {
+            if (e.lengthComputable) {
+                const pct = Math.round((e.loaded / e.total) * 100);
+                progressBar.style.width = pct + '%';
+                progressText.textContent = `Uploading... ${pct}%`;
+            }
+        });
+
+        xhr.addEventListener('load', function() {
+            if (xhr.status === 200 || xhr.status === 302) {
+                // Follow redirect
+                const redirectUrl = xhr.responseURL || xhr.getResponseHeader('Location');
+                if (redirectUrl) {
+                    window.location.href = redirectUrl;
+                } else {
+                    // Parse redirect from HTML response
+                    window.location.href = xhr.responseURL;
+                }
+            } else {
+                showError('Upload failed. Please try again.');
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload & Process Video';
+            }
+        });
+
+        xhr.addEventListener('error', function() {
+            showError('Upload failed. Please check your connection and try again.');
+            uploadBtn.disabled = false;
+            uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload & Process Video';
+        });
+
+        xhr.send(formData);
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Results — AI Summarizer{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container container-sm">
+        <!-- Score Card -->
+        <div class="score-hero">
+            <div class="score-circle {% if percentage >= 70 %}score-good{% elif percentage >= 50 %}score-ok{% else %}score-low{% endif %}">
+                <span class="score-number">{{ percentage }}%</span>
+                <span class="score-label">Score</span>
+            </div>
+            <h1 class="score-title">
+                {% if percentage >= 90 %}🎉 Excellent!
+                {% elif percentage >= 70 %}👏 Good Job!
+                {% elif percentage >= 50 %}📚 Keep Learning!
+                {% else %}💪 Don't Give Up!
+                {% endif %}
+            </h1>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="score-stats">
+            <div class="score-stat-card stat-correct">
+                <i class="fas fa-check-circle"></i>
+                <div class="stat-info">
+                    <span class="stat-value">{{ score }}</span>
+                    <span class="stat-label">Correct</span>
+                </div>
+            </div>
+            <div class="score-stat-card stat-wrong">
+                <i class="fas fa-times-circle"></i>
+                <div class="stat-info">
+                    <span class="stat-value">{{ total - score }}</span>
+                    <span class="stat-label">Incorrect</span>
+                </div>
+            </div>
+            <div class="score-stat-card stat-total">
+                <i class="fas fa-list"></i>
+                <div class="stat-info">
+                    <span class="stat-value">{{ total }}</span>
+                    <span class="stat-label">Total</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recommendation -->
+        <div class="recommendation-card">
+            <div class="recommendation-icon">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="recommendation-content">
+                <h3>AI Recommendation</h3>
+                <p>{{ recommendation }}</p>
+            </div>
+        </div>
+
+        <!-- Detailed Results -->
+        <div class="content-card">
+            <div class="content-card-header">
+                <h2><i class="fas fa-list-check"></i> Detailed Answers</h2>
+            </div>
+            <div class="content-card-body">
+                {% for r in results %}
+                <div class="answer-review {% if r.is_correct %}answer-correct{% else %}answer-wrong{% endif %}">
+                    <div class="answer-header">
+                        <span class="answer-number">Q{{ loop.index }}</span>
+                        <span class="answer-status">
+                            {% if r.is_correct %}
+                            <i class="fas fa-check-circle"></i> Correct
+                            {% else %}
+                            <i class="fas fa-times-circle"></i> Incorrect
+                            {% endif %}
+                        </span>
+                    </div>
+                    <p class="answer-question">{{ r.question }}</p>
+                    
+                    <div class="answer-options-review">
+                        {% set options = {'A': r.option_a, 'B': r.option_b, 'C': r.option_c, 'D': r.option_d} %}
+                        {% for letter, text in options.items() %}
+                        <div class="option-review 
+                            {% if letter == r.correct_answer %}option-correct{% endif %}
+                            {% if letter == r.user_answer and not r.is_correct %}option-selected-wrong{% endif %}">
+                            <span class="option-letter-review">{{ letter }}</span>
+                            <span>{{ text }}</span>
+                            {% if letter == r.correct_answer %}
+                            <i class="fas fa-check correct-icon"></i>
+                            {% elif letter == r.user_answer and not r.is_correct %}
+                            <i class="fas fa-times wrong-icon"></i>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    {% if r.explanation %}
+                    <div class="answer-explanation">
+                        <i class="fas fa-info-circle"></i>
+                        <span>{{ r.explanation }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="score-actions">
+            <a href="{{ url_for('quiz', video_id=video.id) }}" class="btn btn-primary">
+                <i class="fas fa-redo"></i> Retake Quiz
+            </a>
+            <a href="{{ url_for('result', video_id=video.id) }}" class="btn btn-outline">
+                <i class="fas fa-file-alt"></i> View Summary
+            </a>
+            <a href="{{ url_for('history') }}" class="btn btn-outline">
+                <i class="fas fa-clock-rotate-left"></i> History
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

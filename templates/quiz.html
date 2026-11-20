@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz — {{ video.original_name }}{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container container-sm">
+        <form id="quizForm" action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}" method="POST">
+            <!-- Quiz Header -->
+            <div class="quiz-header-bar">
+                <div class="quiz-info">
+                    <span class="quiz-badge badge-{{ quiz.difficulty }}">
+                        {{ quiz.difficulty | capitalize }}
+                    </span>
+                    <span class="quiz-video-name">{{ video.original_name }}</span>
+                </div>
+                <div class="quiz-counter" id="quizCounter">
+                    Question <span id="currentQ">1</span> / {{ questions | length }}
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="quiz-progress-bar">
+                <div class="quiz-progress-fill" id="quizProgressFill" style="width: {{ (1 / (questions | length) * 100) }}%"></div>
+            </div>
+
+            <!-- Questions Container -->
+            <div class="quiz-questions-container" id="questionsContainer">
+                {% for q in questions %}
+                <div class="quiz-question-slide" id="question-{{ loop.index }}" {% if not loop.first %}style="display: none;"{% endif %}>
+                    <div class="question-card">
+                        <div class="question-number">Question {{ loop.index }}</div>
+                        <h2 class="question-text">{{ q.question }}</h2>
+                        
+                        <div class="options-list">
+                            <label class="option-item" id="opt-{{ q.id }}-A">
+                                <input type="radio" name="q_{{ q.id }}" value="A">
+                                <div class="option-content">
+                                    <span class="option-letter">A</span>
+                                    <span class="option-text">{{ q.option_a }}</span>
+                                </div>
+                            </label>
+                            <label class="option-item" id="opt-{{ q.id }}-B">
+                                <input type="radio" name="q_{{ q.id }}" value="B">
+                                <div class="option-content">
+                                    <span class="option-letter">B</span>
+                                    <span class="option-text">{{ q.option_b }}</span>
+                                </div>
+                            </label>
+                            <label class="option-item" id="opt-{{ q.id }}-C">
+                                <input type="radio" name="q_{{ q.id }}" value="C">
+                                <div class="option-content">
+                                    <span class="option-letter">C</span>
+                                    <span class="option-text">{{ q.option_c }}</span>
+                                </div>
+                            </label>
+                            <label class="option-item" id="opt-{{ q.id }}-D">
+                                <input type="radio" name="q_{{ q.id }}" value="D">
+                                <div class="option-content">
+                                    <span class="option-letter">D</span>
+                                    <span class="option-text">{{ q.option_d }}</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Navigation Buttons -->
+            <div class="quiz-nav">
+                <button type="button" class="btn btn-outline" id="prevBtn" onclick="prevQuestion()" disabled>
+                    <i class="fas fa-arrow-left"></i> Previous
+                </button>
+                <div class="quiz-dots" id="quizDots">
+                    {% for q in questions %}
+                    <button type="button" class="quiz-dot {% if loop.first %}active{% endif %}" 
+                            onclick="goToQuestion({{ loop.index }})" 
+                            id="dot-{{ loop.index }}"></button>
+                    {% endfor %}
+                </div>
+                <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
+                    Next <i class="fas fa-arrow-right"></i>
+                </button>
+                <button type="button" class="btn btn-success" id="submitBtn" onclick="confirmSubmit()" style="display: none;">
+                    <i class="fas fa-check-circle"></i> Submit Quiz
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Submit Confirmation Modal -->
+<div class="modal-overlay" id="submitModal" style="display: none;">
+    <div class="modal-card">
+        <div class="modal-icon">
+            <i class="fas fa-clipboard-check"></i>
+        </div>
+        <h3>Submit Quiz?</h3>
+        <p id="submitMessage">You have answered all questions. Ready to submit?</p>
+        <div class="modal-actions">
+            <button class="btn btn-outline" onclick="closeModal()">Review Answers</button>
+            <button class="btn btn-primary" onclick="submitQuiz()">
+                <i class="fas fa-check"></i> Submit
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const totalQuestions = {{ questions | length }};
+let currentQuestion = 1;
+
+function showQuestion(num) {
+    document.querySelectorAll('.quiz-question-slide').forEach(s => s.style.display = 'none');
+    document.getElementById(`question-${num}`).style.display = 'block';
+    
+    document.getElementById('currentQ').textContent = num;
+    document.getElementById('quizProgressFill').style.width = (num / totalQuestions * 100) + '%';
+
+    document.getElementById('prevBtn').disabled = num === 1;
+    
+    if (num === totalQuestions) {
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('submitBtn').style.display = 'inline-flex';
+    } else {
+        document.getElementById('nextBtn').style.display = 'inline-flex';
+        document.getElementById('submitBtn').style.display = 'none';
+    }
+
+    // Update dots
+    document.querySelectorAll('.quiz-dot').forEach((d, i) => {
+        d.classList.toggle('active', i + 1 === num);
+    });
+
+    currentQuestion = num;
+}
+
+function nextQuestion() {
+    if (currentQuestion < totalQuestions) {
+        showQuestion(currentQuestion + 1);
+    }
+}
+
+function prevQuestion() {
+    if (currentQuestion > 1) {
+        showQuestion(currentQuestion - 1);
+    }
+}
+
+function goToQuestion(num) {
+    showQuestion(num);
+}
+
+function confirmSubmit() {
+    // Count unanswered
+    const form = document.getElementById('quizForm');
+    let answered = 0;
+    for (let i = 0; i < totalQuestions; i++) {
+        const inputs = form.querySelectorAll(`input[type="radio"]`);
+        // Check each question group
+    }
+    
+    const allRadioGroups = new Set();
+    form.querySelectorAll('input[type="radio"]').forEach(r => allRadioGroups.add(r.name));
+    let unanswered = 0;
+    allRadioGroups.forEach(name => {
+        if (!form.querySelector(`input[name="${name}"]:checked`)) {
+            unanswered++;
+        }
+    });
+
+    const msg = document.getElementById('submitMessage');
+    if (unanswered > 0) {
+        msg.textContent = `You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Are you sure you want to submit?`;
+    } else {
+        msg.textContent = 'You have answered all questions. Ready to submit?';
+    }
+
+    document.getElementById('submitModal').style.display = 'flex';
+}
+
+function closeModal() {
+    document.getElementById('submitModal').style.display = 'none';
+}
+
+function submitQuiz() {
+    document.getElementById('quizForm').submit();
+}
+
+// Mark answered dots
+document.querySelectorAll('input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        // Find which question this belongs to
+        const slide = this.closest('.quiz-question-slide');
+        const idx = slide.id.split('-')[1];
+        const dot = document.getElementById(`dot-${idx}`);
+        if (dot) dot.classList.add('answered');
+    });
+});
+
+// Keyboard navigation
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' && currentQuestion < totalQuestions) nextQuestion();
+    if (e.key === 'ArrowLeft' && currentQuestion > 1) prevQuestion();
+});
+</script>
+{% endblock %}

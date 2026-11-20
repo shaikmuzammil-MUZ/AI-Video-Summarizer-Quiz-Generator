@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Quiz — AI Summarizer{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container container-sm">
+        <div class="section-header">
+            <h1 class="section-title">Generate Quiz</h1>
+            <p class="section-subtitle">Test your understanding of: <strong>{{ video.original_name }}</strong></p>
+        </div>
+
+        <div class="quiz-setup-card">
+            <form action="{{ url_for('quiz', video_id=video.id) }}" method="POST">
+                <!-- Difficulty Selection -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-signal"></i> Difficulty Level
+                    </label>
+                    <div class="difficulty-options">
+                        <label class="difficulty-option">
+                            <input type="radio" name="difficulty" value="easy">
+                            <div class="difficulty-card">
+                                <span class="difficulty-emoji">🟢</span>
+                                <span class="difficulty-name">Easy</span>
+                                <span class="difficulty-desc">Basic recall</span>
+                            </div>
+                        </label>
+                        <label class="difficulty-option">
+                            <input type="radio" name="difficulty" value="medium" checked>
+                            <div class="difficulty-card">
+                                <span class="difficulty-emoji">🟡</span>
+                                <span class="difficulty-name">Medium</span>
+                                <span class="difficulty-desc">Conceptual</span>
+                            </div>
+                        </label>
+                        <label class="difficulty-option">
+                            <input type="radio" name="difficulty" value="hard">
+                            <div class="difficulty-card">
+                                <span class="difficulty-emoji">🔴</span>
+                                <span class="difficulty-name">Hard</span>
+                                <span class="difficulty-desc">Analytical</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Number of Questions -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-list-ol"></i> Number of Questions
+                    </label>
+                    <div class="count-options">
+                        <label class="count-option">
+                            <input type="radio" name="count" value="5" checked>
+                            <div class="count-card">5</div>
+                        </label>
+                        <label class="count-option">
+                            <input type="radio" name="count" value="7">
+                            <div class="count-card">7</div>
+                        </label>
+                        <label class="count-option">
+                            <input type="radio" name="count" value="10">
+                            <div class="count-card">10</div>
+                        </label>
+                        <label class="count-option">
+                            <input type="radio" name="count" value="15">
+                            <div class="count-card">15</div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-full">
+                    <i class="fas fa-play"></i> Start Quiz
+                </button>
+            </form>
+        </div>
+
+        <a href="{{ url_for('result', video_id=video.id) }}" class="btn btn-outline btn-center">
+            <i class="fas fa-arrow-left"></i> Back to Results
+        </a>
+    </div>
+</section>
+{% endblock %}

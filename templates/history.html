@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}History — AI Summarizer{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="section-header">
+            <h1 class="section-title">Learning History</h1>
+            <p class="section-subtitle">All your processed videos and quiz scores</p>
+        </div>
+
+        {% if videos %}
+        <div class="history-table-wrapper">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Video</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Best Score</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for v in videos %}
+                    <tr>
+                        <td class="td-video">
+                            <i class="fas fa-video"></i>
+                            <span>{{ v.original_name }}</span>
+                            {% if v.is_demo %}
+                            <span class="badge badge-demo-sm">Demo</span>
+                            {% elif v.is_visual %}
+                            <span class="badge" style="font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.15); color: #10b981;">Visual & OCR</span>
+                            {% endif %}
+                        </td>
+                        <td class="td-date">
+                            {{ v.upload_date[:10] if v.upload_date else 'N/A' }}
+                        </td>
+                        <td>
+                            {% if v.status == 'completed' %}
+                            <span class="status-badge status-completed">
+                                <i class="fas fa-check-circle"></i> Completed
+                            </span>
+                            {% elif v.status == 'error' %}
+                            <span class="status-badge status-error">
+                                <i class="fas fa-times-circle"></i> Error
+                            </span>
+                            {% else %}
+                            <span class="status-badge status-processing">
+                                <i class="fas fa-spinner fa-spin"></i> Processing
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if v.best_score is not none and v.total_questions and v.total_questions > 0 %}
+                            <span class="score-badge {% if (v.best_score / v.total_questions * 100) >= 70 %}score-badge-good{% elif (v.best_score / v.total_questions * 100) >= 50 %}score-badge-ok{% else %}score-badge-low{% endif %}">
+                                {{ v.best_score }}/{{ v.total_questions }}
+                                ({{ (v.best_score / v.total_questions * 100) | round | int }}%)
+                            </span>
+                            {% else %}
+                            <span class="score-badge score-badge-none">No quiz yet</span>
+                            {% endif %}
+                        </td>
+                        <td class="td-actions">
+                            {% if v.status == 'completed' %}
+                            <a href="{{ url_for('result', video_id=v.id) }}" class="btn btn-sm btn-primary" title="View Results">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            <a href="{{ url_for('quiz', video_id=v.id) }}" class="btn btn-sm btn-outline" title="Take Quiz">
+                                <i class="fas fa-question"></i>
+                            </a>
+                            {% endif %}
+                            <form action="{{ url_for('delete_video', video_id=v.id) }}" method="POST" style="display:inline;" 
+                                  onsubmit="return confirm('Delete this video and all its data?');">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
+            <h3>No Videos Yet</h3>
+            <p>Upload your first video or try the demo to get started.</p>
+            <div class="empty-actions">
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">
+                    <i class="fas fa-upload"></i> Upload Video
+                </a>
+                <a href="{{ url_for('demo') }}" class="btn btn-outline">
+                    <i class="fas fa-play-circle"></i> Try Demo
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
