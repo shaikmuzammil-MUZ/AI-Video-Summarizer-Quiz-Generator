@@ -1,5 +1,5 @@
 # 🎓 AI Video Summarizer & Quiz Generator
-### Intelligent Video Learning & Assessment Platform — College Mini Project
+### Intelligent Video Learning & Assessment Platform 
 
 ---
 
