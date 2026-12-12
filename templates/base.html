@@ -1,14 +1,43 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="light" data-mode="auto" data-accent="royalblue">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}AI Video Summarizer & Quiz Generator{% endblock %}</title>
-    <meta name="description" content="Upload educational videos and get AI-generated summaries, key points, and quizzes.">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{{ app_name }}{% endblock %}</title>
+    <meta name="description" content="{{ app_name }}: turn recorded lectures into transcripts, summaries, key points, and quizzes.">
+    <script>
+    (function() {
+        var presets = {
+            royalblue: { light: ['#2457D6', '#1C45AD', '#FFFFFF'], dark: ['#6E9BFF', '#8DB0FF', '#0B1220'] },
+            teal:      { light: ['#0C7A6F', '#085E55', '#FFFFFF'], dark: ['#3CC9B2', '#62D8C4', '#0B1220'] },
+            violet:    { light: ['#6246D8', '#4E35B6', '#FFFFFF'], dark: ['#A594FF', '#BFB2FF', '#0B1220'] },
+            slate:     { light: ['#2F3B4D', '#202937', '#FFFFFF'], dark: ['#A8B8CF', '#C2CEE0', '#0B1220'] }
+        };
+        var mode = 'auto';
+        var accent = 'royalblue';
+        try {
+            mode = localStorage.getItem('app_theme_mode') || 'auto';
+            accent = localStorage.getItem('app_theme_accent') || 'royalblue';
+        } catch (e) {}
+        if (mode !== 'light' && mode !== 'dark' && mode !== 'auto') mode = 'auto';
+        if (!presets[accent]) accent = 'royalblue';
+        var isDark = (mode === 'dark') || (mode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var theme = isDark ? 'dark' : 'light';
+        var vals = presets[accent][theme];
+        var el = document.documentElement;
+        el.setAttribute('data-theme', theme);
+        el.setAttribute('data-mode', mode);
+        el.setAttribute('data-accent', accent);
+        el.style.setProperty('--primary', vals[0]);
+        el.style.setProperty('--primary-hover', vals[1]);
+        el.style.setProperty('--on-primary', vals[2]);
+        el.style.setProperty('--focus-ring', theme === 'dark' ? vals[1] : vals[0]);
+    })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     {% block head %}{% endblock %}
 </head>
@@ -16,35 +45,56 @@
     <!-- Navbar -->
     <nav class="navbar" id="navbar">
         <div class="container nav-container">
-            <a href="{{ url_for('index') }}" class="nav-logo">
-                <i class="fas fa-brain"></i>
-                <span>AI Summarizer</span>
+            <a href="{{ url_for('index') }}" class="nav-logo" aria-label="{{ app_name }}">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span class="brand-full">{{ app_name }}</span>
+                <span class="brand-short">{{ app_short_name }}</span>
             </a>
+
             <div class="nav-links" id="navLinks">
-                <a href="{{ url_for('index') }}" class="nav-link">
-                    <i class="fas fa-home"></i> Home
-                </a>
-                <a href="{{ url_for('upload') }}" class="nav-link">
-                    <i class="fas fa-upload"></i> Upload
-                </a>
-                <a href="{{ url_for('history') }}" class="nav-link">
-                    <i class="fas fa-clock-rotate-left"></i> History
-                </a>
-                <a href="{{ url_for('demo') }}" class="nav-link nav-link-demo">
-                    <i class="fas fa-play-circle"></i> Demo
-                </a>
+                <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Home</a>
+                <a href="{{ url_for('upload') }}" class="nav-link {% if request.endpoint == 'upload' %}active{% endif %}">Upload</a>
+                <a href="{{ url_for('history') }}" class="nav-link {% if request.endpoint == 'history' %}active{% endif %}">History</a>
+                <a href="{{ url_for('demo') }}" class="nav-link {% if request.endpoint == 'demo' %}active{% endif %}">Demo</a>
+            </div>
+
+            <div class="nav-controls">
                 <button type="button" class="nav-engine-btn" id="engineStatusBtn" onclick="openEngineModal()" title="AI Engine Settings">
                     <span class="engine-dot" id="engineDot"></span>
                     <span id="engineLabel">AI Engine</span>
-                    <i class="fas fa-sliders-h" style="font-size: 0.75rem; margin-left: 5px;"></i>
                 </button>
-                <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle Light/Dark Theme">
-                    <i class="fas fa-moon" id="themeIcon"></i>
+
+                <!-- Appearance Menu -->
+                <div class="appearance-wrapper">
+                    <button type="button" class="appearance-btn" id="appearanceToggle" aria-expanded="false" aria-controls="appearancePopover" aria-label="Appearance settings">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+                        <span class="appearance-btn-label">Appearance</span>
+                    </button>
+                    <div class="appearance-popover" id="appearancePopover" role="dialog" aria-label="Appearance menu">
+                        <div class="appearance-section">
+                            <span class="appearance-label">Theme Mode</span>
+                            <div class="mode-group">
+                                <button type="button" class="mode-btn" data-mode="light" aria-pressed="false">Light</button>
+                                <button type="button" class="mode-btn" data-mode="dark" aria-pressed="false">Dark</button>
+                                <button type="button" class="mode-btn" data-mode="auto" aria-pressed="true">Auto</button>
+                            </div>
+                        </div>
+                        <div class="appearance-section">
+                            <span class="appearance-label">Accent Color</span>
+                            <div class="swatch-group">
+                                <button type="button" class="swatch-btn" data-accent="royalblue" style="--swatch-color: #2457D6;" title="Royal Blue" aria-label="Royal Blue accent" aria-pressed="true"></button>
+                                <button type="button" class="swatch-btn" data-accent="teal" style="--swatch-color: #0F8F82;" title="Teal" aria-label="Teal accent" aria-pressed="false"></button>
+                                <button type="button" class="swatch-btn" data-accent="violet" style="--swatch-color: #6246D8;" title="Violet" aria-label="Violet accent" aria-pressed="false"></button>
+                                <button type="button" class="swatch-btn" data-accent="slate" style="--swatch-color: #2F3B4D;" title="Slate" aria-label="Slate accent" aria-pressed="false"></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="button" class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation" aria-expanded="false">
+                    <span></span><span></span><span></span>
                 </button>
             </div>
-            <button type="button" class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation">
-                <span></span><span></span><span></span>
-            </button>
         </div>
     </nav>
 
@@ -54,11 +104,8 @@
     <div class="flash-container">
         {% for category, message in messages %}
         <div class="flash-message flash-{{ category }}">
-            <i class="fas {{ 'fa-check-circle' if category == 'success' else 'fa-exclamation-circle' }}"></i>
             <span>{{ message }}</span>
-            <button class="flash-close" onclick="this.parentElement.remove()">
-                <i class="fas fa-times"></i>
-            </button>
+            <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
         </div>
         {% endfor %}
     </div>
@@ -72,15 +119,12 @@
 
     <!-- Footer -->
     <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <i class="fas fa-brain"></i>
-                    <span>AI Video Summarizer & Quiz Generator</span>
-                </div>
-                <p class="footer-text">AI-Powered Video Study Assistant — Summarize, Learn &amp; Quiz</p>
-                <p class="footer-copy">&copy; {{ now.year if now is defined else 2026 }} All rights reserved.</p>
+        <div class="container footer-content">
+            <div class="footer-brand">
+                <span>{{ app_name }}</span>
             </div>
+            <p class="footer-text">Lecture transcripts, focused summaries, Q&amp;A, PDF guides, and practice quizzes.</p>
+            <p class="footer-copy">&copy; 2026 {{ app_name }}</p>
         </div>
     </footer>
 
@@ -88,39 +132,36 @@
     <div class="engine-modal-backdrop" id="engineModalBackdrop" onclick="closeEngineModal(event)">
         <div class="engine-modal-card" onclick="event.stopPropagation()">
             <div class="engine-modal-header">
-                <h3><i class="fas fa-microchip"></i> AI Engine Configuration</h3>
-                <button class="engine-modal-close" onclick="closeEngineModal()">&times;</button>
+                <h3>AI Engine Configuration</h3>
+                <button type="button" class="engine-modal-close" onclick="closeEngineModal()" aria-label="Close">&times;</button>
             </div>
             <div class="engine-modal-body">
                 <div class="engine-status-banner" id="modalEngineBanner">
-                    <i class="fas fa-spinner fa-spin"></i> Checking engine status...
+                    <span>Checking engine status...</span>
                 </div>
 
                 <div class="engine-explainer">
-                    <h4><i class="fas fa-shield-alt"></i> Automated AI Processing</h4>
-                    <p>• <strong>Built-in Smart AI Engine (Active):</strong> Automatically transcribes audio and generates accurate, student-friendly summaries, key points, and quizzes on your computer. 100% free and requires no API key.</p>
-                    <p>• <strong>Optional Cloud Key:</strong> You can optionally connect an external Google Gemini key if desired, but it is not required for the app to function.</p>
+                    <h4>Processing Engine</h4>
+                    <p><strong>Built-in Local Engine:</strong> Transcribes speech with Faster-Whisper and generates notes offline with the built-in NLP engine.</p>
+                    <p><strong>Optional Gemini Key:</strong> Connect a Google Gemini API key for LLM summaries, topic extraction, grounded Q&amp;A, and quizzes.</p>
                 </div>
 
-                <div class="engine-form-group">
-                    <label for="geminiApiKeyInput"><strong>Optional Gemini API Key</strong></label>
-                    <input type="password" id="geminiApiKeyInput" class="form-input" placeholder="Optional: AIzaSy..." autocomplete="off">
-                    <small class="form-help">Optional. The built-in AI engine works automatically without any key.</small>
+                <div class="form-group">
+                    <label for="geminiApiKeyInput" class="form-label">Optional Gemini API Key</label>
+                    <input type="password" id="geminiApiKeyInput" class="form-input" placeholder="AIzaSy..." autocomplete="off">
+                    <small class="form-help">Saved in .env for your local session; never required for Demo Mode.</small>
                 </div>
                 <div id="apiKeyFeedback" class="engine-feedback" style="display: none;"></div>
             </div>
             <div class="engine-modal-footer">
-                <button class="btn btn-outline btn-sm" onclick="closeEngineModal()">Close</button>
-                <button class="btn btn-primary btn-sm" id="saveApiKeyBtn" onclick="saveGeminiApiKey()">
-                    <i class="fas fa-check"></i> Save Key
-                </button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="closeEngineModal()">Close</button>
+                <button type="button" class="btn btn-primary btn-sm" id="saveApiKeyBtn" onclick="saveGeminiApiKey()">Save Key</button>
             </div>
         </div>
     </div>
 
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
     <script>
-    // Engine Status Handler
     function checkEngineStatus() {
         fetch('/api/settings/engine-status')
             .then(r => r.json())
@@ -132,12 +173,12 @@
                     dot.className = 'engine-dot dot-gemini';
                     label.textContent = 'Gemini AI';
                     banner.className = 'engine-status-banner banner-gemini';
-                    banner.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Google Gemini AI Active</strong> (Key: ${data.masked_key})`;
+                    banner.innerHTML = `<strong>Google Gemini Active</strong> <span>(${data.masked_key})</span>`;
                 } else {
                     dot.className = 'engine-dot dot-local';
-                    label.textContent = 'Smart AI';
+                    label.textContent = 'Local NLP';
                     banner.className = 'engine-status-banner banner-local';
-                    banner.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Built-in Smart AI Active</strong> (100% Automated — No Key Needed)`;
+                    banner.innerHTML = `<strong>Local Offline Engine Active</strong> <span>(No key required)</span>`;
                 }
             })
             .catch(() => {});
@@ -167,12 +208,15 @@
         }
 
         btn.disabled = true;
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Validating...';
+        btn.textContent = 'Validating...';
         feedback.style.display = 'none';
 
         fetch('/api/settings/api-key', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
             body: JSON.stringify({ api_key: key })
         })
         .then(r => r.json())
@@ -192,14 +236,14 @@
                 }, 1500);
             }
         })
-        .catch(err => {
+        .catch(() => {
             feedback.style.display = 'block';
             feedback.className = 'engine-feedback feedback-error';
             feedback.textContent = 'Network error saving API key.';
         })
         .finally(() => {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-check"></i> Save & Activate';
+            btn.textContent = 'Save Key';
         });
     }
 

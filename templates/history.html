@@ -1,18 +1,34 @@
 {% extends "base.html" %}
 
-{% block title %}History — AI Summarizer{% endblock %}
+{% block title %}History | {{ app_name }}{% endblock %}
 
 {% block content %}
 <section class="page-section">
     <div class="container">
         <div class="section-header">
-            <h1 class="section-title">Learning History</h1>
-            <p class="section-subtitle">All your processed videos and quiz scores</p>
+            <h1 class="section-title">Video History</h1>
+            <p class="section-subtitle">View your previously analyzed lecture videos and quiz scores</p>
         </div>
 
         {% if videos %}
+        <div class="history-toolbar">
+            <div class="history-search-wrap">
+                <svg class="icon icon-sm topic-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="historySearchInput" class="topic-search-input" placeholder="Search video title..." oninput="filterAndSortHistory()" aria-label="Search videos">
+            </div>
+            <div class="history-sort-wrap">
+                <label for="historySortSelect" class="form-label" style="margin: 0;">Sort by</label>
+                <select id="historySortSelect" class="history-sort-select" onchange="filterAndSortHistory()">
+                    <option value="date-desc">Newest first</option>
+                    <option value="date-asc">Oldest first</option>
+                    <option value="name-asc">Title (A-Z)</option>
+                    <option value="score-desc">Best score</option>
+                </select>
+            </div>
+        </div>
+
         <div class="history-table-wrapper">
-            <table class="history-table">
+            <table class="history-table" id="historyTable">
                 <thead>
                     <tr>
                         <th>Video</th>
@@ -22,17 +38,20 @@
                         <th>Actions</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="historyTableBody">
                     {% for v in videos %}
-                    <tr>
-                        <td class="td-video">
-                            <i class="fas fa-video"></i>
-                            <span>{{ v.original_name }}</span>
-                            {% if v.is_demo %}
-                            <span class="badge badge-demo-sm">Demo</span>
-                            {% elif v.is_visual %}
-                            <span class="badge" style="font-size: 0.75rem; padding: 2px 6px; border-radius: 4px; background: rgba(16, 185, 129, 0.15); color: #10b981;">Visual & OCR</span>
-                            {% endif %}
+                    {% set pct = ((v.best_score / v.total_questions * 100) | round | int) if (v.best_score is not none and v.total_questions and v.total_questions > 0) else -1 %}
+                    <tr data-name="{{ v.original_name | lower }}" data-date="{{ v.upload_date or '' }}" data-score="{{ pct }}">
+                        <td>
+                            <div class="td-video">
+                                <svg class="icon icon-sm" style="color: var(--primary); flex-shrink: 0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>
+                                <span>{{ v.original_name }}</span>
+                                {% if v.is_demo %}
+                                <span class="badge-demo-sm">Demo</span>
+                                {% elif v.is_visual %}
+                                <span class="badge-demo-sm">Visual</span>
+                                {% endif %}
+                            </div>
                         </td>
                         <td class="td-date">
                             {{ v.upload_date[:10] if v.upload_date else 'N/A' }}
@@ -40,41 +59,43 @@
                         <td>
                             {% if v.status == 'completed' %}
                             <span class="status-badge status-completed">
-                                <i class="fas fa-check-circle"></i> Completed
+                                <svg class="icon icon-sm" style="color: var(--success);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Completed
                             </span>
                             {% elif v.status == 'error' %}
                             <span class="status-badge status-error">
-                                <i class="fas fa-times-circle"></i> Error
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                Error
                             </span>
                             {% else %}
                             <span class="status-badge status-processing">
-                                <i class="fas fa-spinner fa-spin"></i> Processing
+                                Processing
                             </span>
                             {% endif %}
                         </td>
                         <td>
-                            {% if v.best_score is not none and v.total_questions and v.total_questions > 0 %}
-                            <span class="score-badge {% if (v.best_score / v.total_questions * 100) >= 70 %}score-badge-good{% elif (v.best_score / v.total_questions * 100) >= 50 %}score-badge-ok{% else %}score-badge-low{% endif %}">
-                                {{ v.best_score }}/{{ v.total_questions }}
-                                ({{ (v.best_score / v.total_questions * 100) | round | int }}%)
+                            {% if pct >= 0 %}
+                            <span class="score-badge {% if pct >= 70 %}score-badge-good{% elif pct >= 50 %}score-badge-ok{% else %}score-badge-low{% endif %}">
+                                {{ v.best_score }}/{{ v.total_questions }} ({{ pct }}%)
                             </span>
                             {% else %}
-                            <span class="score-badge score-badge-none">No quiz yet</span>
+                            <span class="text-muted">—</span>
                             {% endif %}
                         </td>
                         <td class="td-actions">
                             {% if v.status == 'completed' %}
                             <a href="{{ url_for('result', video_id=v.id) }}" class="btn btn-sm btn-primary" title="View Results">
-                                <i class="fas fa-eye"></i>
+                                Results
                             </a>
                             <a href="{{ url_for('quiz', video_id=v.id) }}" class="btn btn-sm btn-outline" title="Take Quiz">
-                                <i class="fas fa-question"></i>
+                                Quiz
                             </a>
                             {% endif %}
-                            <form action="{{ url_for('delete_video', video_id=v.id) }}" method="POST" style="display:inline;" 
-                                  onsubmit="return confirm('Delete this video and all its data?');">
-                                <button type="submit" class="btn btn-sm btn-danger" title="Delete">
-                                    <i class="fas fa-trash"></i>
+                            <form action="{{ url_for('delete_video', video_id=v.id) }}" method="POST" style="display:inline;"
+                                  onsubmit="return confirm('Delete this video and all associated data?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Delete Video" aria-label="Delete {{ v.original_name }}">
+                                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                                 </button>
                             </form>
                         </td>
@@ -84,23 +105,53 @@
             </table>
         </div>
         {% else %}
-        <!-- Empty State -->
         <div class="empty-state">
             <div class="empty-icon">
-                <i class="fas fa-folder-open"></i>
+                <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>
             </div>
             <h3>No Videos Yet</h3>
-            <p>Upload your first video or try the demo to get started.</p>
+            <p>Upload your first lecture video or explore the demo to start building lecture summaries and quizzes.</p>
             <div class="empty-actions">
-                <a href="{{ url_for('upload') }}" class="btn btn-primary">
-                    <i class="fas fa-upload"></i> Upload Video
-                </a>
-                <a href="{{ url_for('demo') }}" class="btn btn-outline">
-                    <i class="fas fa-play-circle"></i> Try Demo
-                </a>
+                <a href="{{ url_for('upload') }}" class="btn btn-primary">Upload Video</a>
+                <a href="{{ url_for('demo') }}" class="btn btn-outline">Try Demo</a>
             </div>
         </div>
         {% endif %}
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function filterAndSortHistory() {
+    const searchInput = document.getElementById('historySearchInput');
+    const sortSelect = document.getElementById('historySortSelect');
+    const tbody = document.getElementById('historyTableBody');
+    if (!tbody) return;
+
+    const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
+    const sortMode = sortSelect ? sortSelect.value : 'date-desc';
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+
+    rows.forEach((tr) => {
+        const name = tr.getAttribute('data-name') || '';
+        tr.style.display = (!query || name.includes(query)) ? '' : 'none';
+    });
+
+    rows.sort((a, b) => {
+        if (sortMode === 'date-asc') {
+            return (a.getAttribute('data-date') || '').localeCompare(b.getAttribute('data-date') || '');
+        }
+        if (sortMode === 'name-asc') {
+            return (a.getAttribute('data-name') || '').localeCompare(b.getAttribute('data-name') || '');
+        }
+        if (sortMode === 'score-desc') {
+            return Number(b.getAttribute('data-score')) - Number(a.getAttribute('data-score'));
+        }
+        return (b.getAttribute('data-date') || '').localeCompare(a.getAttribute('data-date') || '');
+    });
+
+    rows.forEach((tr) => tbody.appendChild(tr));
+}
+</script>
 {% endblock %}

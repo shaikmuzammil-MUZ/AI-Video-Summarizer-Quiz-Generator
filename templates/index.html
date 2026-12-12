@@ -1,146 +1,77 @@
 {% extends "base.html" %}
 
-{% block title %}AI Video Summarizer & Quiz Generator{% endblock %}
+{% block title %}Home | {{ app_name }}{% endblock %}
 
 {% block content %}
-<!-- Hero Section -->
 <section class="hero">
-    <div class="hero-bg-shapes">
-        <div class="shape shape-1"></div>
-        <div class="shape shape-2"></div>
-        <div class="shape shape-3"></div>
-    </div>
-    <div class="container">
-        <div class="hero-content">
-            <div class="hero-badge">
-                <i class="fas fa-sparkles"></i>
-                Powered by AI
-            </div>
-            <h1 class="hero-title">
-                Turn Long Videos Into<br>
-                <span class="gradient-text">Smart Study Material</span>
-            </h1>
+    <div class="container hero-notebook-grid">
+        <div class="hero-copy">
+            <span class="hero-badge">{{ app_name }}</span>
+            <h1 class="hero-title">Turn any lecture into notes and quizzes</h1>
             <p class="hero-subtitle">
-                Upload an educational video and use AI to generate transcripts, summaries, 
-                important points, and quizzes automatically. Study smarter, not harder.
+                Upload a video or paste a YouTube link to get a timestamped transcript, focused summaries, structured topics, grounded Q&amp;A, PDF export, and a practice quiz.
             </p>
             <div class="hero-buttons">
                 <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg">
-                    <i class="fas fa-upload"></i> Upload Video
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                    Upload video
                 </a>
                 <a href="{{ url_for('demo') }}" class="btn btn-outline btn-lg">
-                    <i class="fas fa-play-circle"></i> Try Demo
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    Try demo
                 </a>
             </div>
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <span class="hero-stat-number">AI</span>
-                    <span class="hero-stat-label">Powered</span>
+        </div>
+
+        <aside class="hero-sample-glass" aria-label="Sample output preview">
+            <div class="sample-card-header">
+                <div>
+                    <span class="sample-card-label">Sample Lecture Output</span>
+                    <h2 class="sample-card-title">Binary Search &amp; Time Complexity</h2>
                 </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                    <span class="hero-stat-number">3</span>
-                    <span class="hero-stat-label">Quiz Levels</span>
-                </div>
-                <div class="hero-stat-divider"></div>
-                <div class="hero-stat">
-                    <span class="hero-stat-number">∞</span>
-                    <span class="hero-stat-label">Videos</span>
+                <span class="sample-chip">02:14</span>
+            </div>
+            <p class="sample-summary">
+                Binary search splits a sorted array in half on each comparison, lowering worst-case lookup from linear scan to <code>O(log n)</code>. Safe midpoint indexing avoids integer overflow on large ranges.
+            </p>
+            <div class="sample-topic-chips" aria-label="Sample topics">
+                <span class="sample-topic-chip">Sorted Precondition <span class="sample-chip">00:48</span></span>
+                <span class="sample-topic-chip">Midpoint Overflow <span class="sample-chip">02:14</span></span>
+                <span class="sample-topic-chip">Logarithmic Recurrence <span class="sample-chip">04:32</span></span>
+            </div>
+            <div class="sample-quiz-box">
+                <div class="sample-quiz-q">Sample Quiz: What condition must hold before running binary search?</div>
+                <div class="sample-quiz-opts">
+                    <span class="sample-quiz-opt is-right">A. Input elements must be sorted</span>
+                    <span class="sample-quiz-opt">B. Array length must be prime</span>
                 </div>
             </div>
-        </div>
+        </aside>
     </div>
 </section>
 
-<!-- Features Section -->
-<section class="features" id="features">
-    <div class="container">
-        <div class="section-header">
-            <h2 class="section-title">What You Can Do</h2>
-            <p class="section-subtitle">Everything you need to turn videos into study material</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon" style="--accent: #6366f1;">
-                    <i class="fas fa-file-alt"></i>
-                </div>
-                <h3>Smart Transcript</h3>
-                <p>Automatically generate accurate text transcripts from your educational videos using AI speech recognition.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="--accent: #8b5cf6;">
-                    <i class="fas fa-brain"></i>
-                </div>
-                <h3>AI Summary</h3>
-                <p>Get concise, intelligent summaries that capture the most important concepts from your video content.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="--accent: #ec4899;">
-                    <i class="fas fa-lightbulb"></i>
-                </div>
-                <h3>Key Points</h3>
-                <p>Extract and highlight the critical points and important topics discussed in the video.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon" style="--accent: #f59e0b;">
-                    <i class="fas fa-question-circle"></i>
-                </div>
-                <h3>Quiz Generator</h3>
-                <p>Auto-generate quizzes with multiple difficulty levels to test your understanding of the material.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- How It Works -->
 <section class="how-it-works">
     <div class="container">
-        <div class="section-header">
+        <div class="section-header section-header-center">
             <h2 class="section-title">How It Works</h2>
-            <p class="section-subtitle">Three simple steps to smarter studying</p>
+            <p class="section-subtitle">Three steps from lecture video to structured review and self-testing</p>
         </div>
+
         <div class="steps-grid">
             <div class="step-card">
                 <div class="step-number">1</div>
-                <div class="step-icon"><i class="fas fa-cloud-upload-alt"></i></div>
-                <h3>Upload Video</h3>
-                <p>Upload your educational video in MP4, MOV, or WEBM format. We handle the rest.</p>
-            </div>
-            <div class="step-connector">
-                <i class="fas fa-arrow-right"></i>
+                <h3>Upload or Paste Link</h3>
+                <p>Drop a local lecture file or submit a YouTube link; captions are used first whenever available.</p>
             </div>
             <div class="step-card">
                 <div class="step-number">2</div>
-                <div class="step-icon"><i class="fas fa-cogs"></i></div>
-                <h3>AI Processes</h3>
-                <p>Our AI extracts audio, generates transcripts, creates summaries, and builds quizzes.</p>
-            </div>
-            <div class="step-connector">
-                <i class="fas fa-arrow-right"></i>
+                <h3>Transcribe &amp; Focus</h3>
+                <p>Builds timestamped segments, trims channel intro and outro talk, and organizes core lesson topics.</p>
             </div>
             <div class="step-card">
                 <div class="step-number">3</div>
-                <div class="step-icon"><i class="fas fa-graduation-cap"></i></div>
-                <h3>Study & Quiz</h3>
-                <p>Read the summary, review key points, and test yourself with auto-generated quizzes.</p>
-            </div>
-        </div>
-    </div>
-</section>
-
-<!-- CTA Section -->
-<section class="cta-section">
-    <div class="container">
-        <div class="cta-card">
-            <h2>Ready to Study Smarter?</h2>
-            <p>Upload your first video or try the demo to see AI-powered learning in action.</p>
-            <div class="cta-buttons">
-                <a href="{{ url_for('upload') }}" class="btn btn-primary btn-lg">
-                    <i class="fas fa-rocket"></i> Get Started
-                </a>
-                <a href="{{ url_for('demo') }}" class="btn btn-glass btn-lg">
-                    <i class="fas fa-play"></i> View Demo
-                </a>
+                <h3>Study, Ask &amp; Quiz</h3>
+                <p>Seek video segments directly, ask questions grounded in transcripts, export PDF, or take a quiz.</p>
             </div>
         </div>
     </div>

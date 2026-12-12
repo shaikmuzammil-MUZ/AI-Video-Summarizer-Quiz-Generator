@@ -41,37 +41,125 @@ The lecture distinguishes between Narrow AI (Weak AI), which handles specific ta
 AI applications span healthcare (diagnosis, drug discovery), finance (fraud detection, trading), education (adaptive learning), and transportation (autonomous vehicles). The lecture concludes by addressing ethical concerns such as algorithmic bias and job displacement, and highlights future trends including edge AI, federated learning, and quantum AI."""
 
 DEMO_KEY_POINTS = [
-    "AI is a branch of computer science that creates intelligent machines capable of human-like tasks such as learning, reasoning, and problem-solving.",
-    "Two types of AI exist: Narrow AI (performs specific tasks, exists today) and General AI (human-level intelligence, still theoretical).",
-    "Machine Learning has three types: Supervised Learning (labeled data), Unsupervised Learning (pattern discovery), and Reinforcement Learning (trial and error).",
-    "Deep Learning uses multi-layered neural networks inspired by the human brain, achieving breakthroughs in image recognition and NLP.",
-    "AI applications span healthcare, finance, education, and transportation, but raise ethical concerns about bias, privacy, and job displacement."
+    {
+        "text": "AI is a branch of computer science that creates intelligent machines capable of human-like tasks such as learning, reasoning, and problem-solving.",
+        "timestamp_sec": 14.5
+    },
+    {
+        "text": "Two types of AI exist: Narrow AI (performs specific tasks, exists today) and General AI (human-level intelligence, still theoretical).",
+        "timestamp_sec": 52.0
+    },
+    {
+        "text": "Machine Learning has three types: Supervised Learning (labeled data), Unsupervised Learning (pattern discovery), and Reinforcement Learning (trial and error).",
+        "timestamp_sec": 74.0
+    },
+    {
+        "text": "Deep Learning uses multi-layered neural networks inspired by the human brain, achieving breakthroughs in image recognition and NLP.",
+        "timestamp_sec": 98.0
+    },
+    {
+        "text": "AI applications span healthcare, finance, education, and transportation, but raise ethical concerns about bias, privacy, and job displacement.",
+        "timestamp_sec": 98.0
+    }
 ]
 
 DEMO_TOPICS = [
     {
-        "title": "Artificial Intelligence (AI)",
-        "description": "A branch of computer science that aims to create intelligent machines that can perform tasks requiring human intelligence."
+        "title": "Artificial Intelligence",
+        "description": "Artificial Intelligence is a branch of computer science that builds intelligent machines capable of performing tasks requiring human intelligence.",
+        "key_terms": ["Computer Science", "John McCarthy", "Reasoning"],
+        "timestamp_sec": 14.5,
+        "timestamp": "00:14",
+        "importance": "core"
+    },
+    {
+        "title": "Narrow and General AI",
+        "description": "Narrow AI (Weak AI) performs specific real-world tasks today, while General AI (Strong AI) aims for human-level intelligence across domains.",
+        "key_terms": ["Weak AI", "Strong AI", "Specific Tasks"],
+        "timestamp_sec": 52.0,
+        "timestamp": "00:52",
+        "importance": "core"
     },
     {
         "title": "Machine Learning",
-        "description": "A subset of AI that enables computers to learn from data without being explicitly programmed. Includes supervised, unsupervised, and reinforcement learning."
+        "description": "A subset of AI enabling computers to learn patterns from data via supervised, unsupervised, and reinforcement learning methods.",
+        "key_terms": ["Supervised Learning", "Unsupervised", "Reinforcement"],
+        "timestamp_sec": 74.0,
+        "timestamp": "01:14",
+        "importance": "core"
     },
     {
-        "title": "Deep Learning",
-        "description": "A subset of machine learning using artificial neural networks with multiple layers, inspired by the human brain structure."
+        "title": "Deep Learning & Neural Networks",
+        "description": "Multi-layered artificial neural networks inspired by human brain structure for complex pattern recognition and game playing.",
+        "key_terms": ["Neural Networks", "Multiple Layers", "AlphaGo"],
+        "timestamp_sec": 98.0,
+        "timestamp": "01:38",
+        "importance": "core"
     },
     {
-        "title": "Natural Language Processing (NLP)",
-        "description": "An area of AI that enables computers to understand, interpret, and generate human language for applications like chatbots and translation."
-    },
-    {
-        "title": "Computer Vision",
-        "description": "The field of AI that enables computers to interpret visual information, used in facial recognition, autonomous vehicles, and medical imaging."
+        "title": "Natural Language Processing & Computer Vision",
+        "description": "AI fields allowing software to understand human language through NLP transformers and interpret visual scenes via computer vision.",
+        "key_terms": ["NLP", "Computer Vision", "Transformers"],
+        "timestamp_sec": 115.0,
+        "timestamp": "01:55",
+        "importance": "supporting"
     },
     {
         "title": "Ethical AI Considerations",
-        "description": "Important concerns including algorithmic bias, job displacement, privacy issues, and the need for responsible, transparent AI development."
+        "description": "Responsible AI development addresses algorithmic bias, job displacement, and privacy concerns through fairness, transparency, and accountability.",
+        "key_terms": ["Algorithmic Bias", "Transparency", "Privacy"],
+        "timestamp_sec": 135.0,
+        "timestamp": "02:15",
+        "importance": "supporting"
+    }
+]
+
+# Sample timestamped segments for Demo Mode (mirrors Whisper segment output)
+DEMO_SEGMENTS = [
+    {
+        "start_sec": 0.0,
+        "end_sec": 14.5,
+        "text": "Welcome to this introductory lecture on Artificial Intelligence, commonly known as AI. In this video, we will explore the fundamental concepts of AI, its history, types, applications, and future prospects."
+    },
+    {
+        "start_sec": 14.5,
+        "end_sec": 31.0,
+        "text": "Artificial Intelligence is a branch of computer science that aims to create intelligent machines that can perform tasks that typically require human intelligence."
+    },
+    {
+        "start_sec": 31.0,
+        "end_sec": 52.0,
+        "text": "The history of AI dates back to 1956 when John McCarthy coined the term Artificial Intelligence at the Dartmouth Conference."
+    },
+    {
+        "start_sec": 52.0,
+        "end_sec": 74.0,
+        "text": "There are two main types of AI: Narrow AI, also called Weak AI, which performs specific tasks, and General AI, also called Strong AI, which remains theoretical."
+    },
+    {
+        "start_sec": 74.0,
+        "end_sec": 98.0,
+        "text": "Machine Learning is a subset of AI that enables computers to learn from data without being explicitly programmed, including supervised, unsupervised, and reinforcement learning."
+    },
+    {
+        "start_sec": 98.0,
+        "end_sec": 115.0,
+        "text": "Deep Learning uses artificial neural networks with multiple layers inspired by the structure of the human brain."
+    },
+    {
+        "start_sec": 115.0,
+        "end_sec": 135.0,
+        "text": "Natural Language Processing or NLP enables computers to understand human language, while Computer Vision interprets visual information."
+    },
+    {
+        "start_sec": 135.0,
+        "end_sec": 155.0,
+        "text": "Ethical AI considerations address algorithmic bias, privacy concerns, job displacement, fairness, and transparency in AI systems."
+    },
+    {
+        "start_sec": 155.0,
+        "end_sec": 168.0,
+        "text": "Thank you for watching this introductory lecture on AI and don't forget to subscribe for our next video."
     }
 ]
 
@@ -84,7 +172,8 @@ DEMO_QUESTIONS = {
             "option_c": "Advanced Internet",
             "option_d": "Applied Informatics",
             "correct_answer": "B",
-            "explanation": "AI stands for Artificial Intelligence, a branch of computer science that aims to create intelligent machines."
+            "explanation": "AI stands for Artificial Intelligence, a branch of computer science that aims to create intelligent machines.",
+            "source_timestamp_sec": 14.5
         },
         {
             "question": "Who coined the term 'Artificial Intelligence'?",
@@ -93,7 +182,8 @@ DEMO_QUESTIONS = {
             "option_c": "John McCarthy",
             "option_d": "Bill Gates",
             "correct_answer": "C",
-            "explanation": "John McCarthy coined the term 'Artificial Intelligence' in 1956 at the Dartmouth Conference."
+            "explanation": "John McCarthy coined the term 'Artificial Intelligence' in 1956 at the Dartmouth Conference.",
+            "source_timestamp_sec": 31.0
         },
         {
             "question": "Which type of AI exists today?",
@@ -102,7 +192,8 @@ DEMO_QUESTIONS = {
             "option_c": "Narrow AI",
             "option_d": "Universal AI",
             "correct_answer": "C",
-            "explanation": "Narrow AI (Weak AI), designed for specific tasks, is the only type of AI that exists today."
+            "explanation": "Narrow AI (Weak AI), designed for specific tasks, is the only type of AI that exists today.",
+            "source_timestamp_sec": 52.0
         },
         {
             "question": "What is Machine Learning?",
@@ -111,7 +202,8 @@ DEMO_QUESTIONS = {
             "option_c": "A subset of AI that learns from data",
             "option_d": "A database management system",
             "correct_answer": "C",
-            "explanation": "Machine Learning is a subset of AI that enables computers to learn from data without being explicitly programmed."
+            "explanation": "Machine Learning is a subset of AI that enables computers to learn from data without being explicitly programmed.",
+            "source_timestamp_sec": 74.0
         },
         {
             "question": "Which of these is an example of Narrow AI?",
@@ -120,7 +212,8 @@ DEMO_QUESTIONS = {
             "option_c": "A machine with human consciousness",
             "option_d": "A computer that has emotions",
             "correct_answer": "B",
-            "explanation": "Virtual assistants like Siri and Alexa are examples of Narrow AI designed to perform specific tasks."
+            "explanation": "Virtual assistants like Siri and Alexa are examples of Narrow AI designed to perform specific tasks.",
+            "source_timestamp_sec": 52.0
         },
         {
             "question": "What year was the term 'Artificial Intelligence' first coined?",
@@ -129,7 +222,8 @@ DEMO_QUESTIONS = {
             "option_c": "1970",
             "option_d": "2000",
             "correct_answer": "B",
-            "explanation": "The term was coined in 1956 at the Dartmouth Conference by John McCarthy."
+            "explanation": "The term was coined in 1956 at the Dartmouth Conference by John McCarthy.",
+            "source_timestamp_sec": 31.0
         },
         {
             "question": "What does NLP stand for in AI?",
@@ -138,7 +232,8 @@ DEMO_QUESTIONS = {
             "option_c": "Natural Language Processing",
             "option_d": "Network Layer Protocol",
             "correct_answer": "C",
-            "explanation": "NLP stands for Natural Language Processing, which enables computers to understand and generate human language."
+            "explanation": "NLP stands for Natural Language Processing, which enables computers to understand and generate human language.",
+            "source_timestamp_sec": 98.0
         }
     ],
     "medium": [
@@ -149,7 +244,8 @@ DEMO_QUESTIONS = {
             "option_c": "Supervised Learning",
             "option_d": "Transfer Learning",
             "correct_answer": "C",
-            "explanation": "Supervised learning uses labeled training data where the correct outputs are provided to train the model to make predictions."
+            "explanation": "Supervised learning uses labeled training data where the correct outputs are provided to train the model to make predictions.",
+            "source_timestamp_sec": 74.0
         },
         {
             "question": "What is Deep Learning inspired by?",
@@ -158,7 +254,8 @@ DEMO_QUESTIONS = {
             "option_c": "Mathematical equations",
             "option_d": "Computer processors",
             "correct_answer": "B",
-            "explanation": "Deep Learning uses artificial neural networks inspired by the structure of the human brain."
+            "explanation": "Deep Learning uses artificial neural networks inspired by the structure of the human brain.",
+            "source_timestamp_sec": 98.0
         },
         {
             "question": "Which AI achievement is mentioned as a notable Deep Learning example?",
@@ -167,7 +264,8 @@ DEMO_QUESTIONS = {
             "option_c": "Building the first computer",
             "option_d": "Inventing the internet",
             "correct_answer": "B",
-            "explanation": "AlphaGo, developed by DeepMind, defeated the world champion in the board game Go, demonstrating Deep Learning's capabilities."
+            "explanation": "AlphaGo, developed by DeepMind, defeated the world champion in the board game Go, demonstrating Deep Learning's capabilities.",
+            "source_timestamp_sec": 98.0
         },
         {
             "question": "What is the difference between Narrow AI and General AI?",
@@ -176,7 +274,8 @@ DEMO_QUESTIONS = {
             "option_c": "General AI exists today but Narrow AI doesn't",
             "option_d": "They are the same thing",
             "correct_answer": "B",
-            "explanation": "Narrow AI is designed for specific tasks and exists today, while General AI would have human-level intelligence across all domains but remains theoretical."
+            "explanation": "Narrow AI is designed for specific tasks and exists today, while General AI would have human-level intelligence across all domains but remains theoretical.",
+            "source_timestamp_sec": 52.0
         },
         {
             "question": "Which industry uses AI for fraud detection?",
@@ -185,7 +284,8 @@ DEMO_QUESTIONS = {
             "option_c": "Construction",
             "option_d": "Textile",
             "correct_answer": "B",
-            "explanation": "In finance, AI is used for fraud detection, algorithmic trading, and risk assessment."
+            "explanation": "In finance, AI is used for fraud detection, algorithmic trading, and risk assessment.",
+            "source_timestamp_sec": 98.0
         },
         {
             "question": "What type of learning finds hidden patterns in unlabeled data?",
@@ -194,7 +294,8 @@ DEMO_QUESTIONS = {
             "option_c": "Unsupervised Learning",
             "option_d": "Active Learning",
             "correct_answer": "C",
-            "explanation": "Unsupervised learning finds hidden patterns and structures in unlabeled data without predefined correct outputs."
+            "explanation": "Unsupervised learning finds hidden patterns and structures in unlabeled data without predefined correct outputs.",
+            "source_timestamp_sec": 74.0
         },
         {
             "question": "Which of these is an application of Computer Vision?",
@@ -203,7 +304,8 @@ DEMO_QUESTIONS = {
             "option_c": "Database management",
             "option_d": "File compression",
             "correct_answer": "B",
-            "explanation": "Computer Vision enables autonomous vehicles to interpret and understand visual information from their surroundings."
+            "explanation": "Computer Vision enables autonomous vehicles to interpret and understand visual information from their surroundings.",
+            "source_timestamp_sec": 98.0
         }
     ],
     "hard": [
@@ -214,7 +316,8 @@ DEMO_QUESTIONS = {
             "option_c": "Reinforcement Learning is faster than Supervised Learning",
             "option_d": "There is no difference",
             "correct_answer": "B",
-            "explanation": "Reinforcement Learning learns through trial and error by receiving rewards or penalties, while Supervised Learning requires labeled training data with correct outputs."
+            "explanation": "Reinforcement Learning learns through trial and error by receiving rewards or penalties, while Supervised Learning requires labeled training data with correct outputs.",
+            "source_timestamp_sec": 74.0
         },
         {
             "question": "Why is algorithmic bias considered an ethical concern in AI?",
@@ -223,7 +326,8 @@ DEMO_QUESTIONS = {
             "option_c": "Because algorithms use too much memory",
             "option_d": "Because algorithms are expensive to run",
             "correct_answer": "B",
-            "explanation": "Algorithmic bias occurs when AI systems trained on biased data produce unfair outcomes, leading to discrimination in areas like hiring, lending, and law enforcement."
+            "explanation": "Algorithmic bias occurs when AI systems trained on biased data produce unfair outcomes, leading to discrimination in areas like hiring, lending, and law enforcement.",
+            "source_timestamp_sec": 52.0
         },
         {
             "question": "What is the significance of transformer models in NLP?",
@@ -232,7 +336,8 @@ DEMO_QUESTIONS = {
             "option_c": "They are used only for image processing",
             "option_d": "They replaced all previous AI models",
             "correct_answer": "B",
-            "explanation": "Transformer models and large language models like GPT have revolutionized NLP by dramatically improving language understanding and generation capabilities."
+            "explanation": "Transformer models and large language models like GPT have revolutionized NLP by dramatically improving language understanding and generation capabilities.",
+            "source_timestamp_sec": 98.0
         },
         {
             "question": "What is 'Edge AI' as mentioned in future AI trends?",
@@ -241,7 +346,8 @@ DEMO_QUESTIONS = {
             "option_c": "A new programming language for AI",
             "option_d": "AI that only works on edge cases",
             "correct_answer": "B",
-            "explanation": "Edge AI brings AI processing to local devices, reducing latency and dependency on cloud servers while improving privacy."
+            "explanation": "Edge AI brings AI processing to local devices, reducing latency and dependency on cloud servers while improving privacy.",
+            "source_timestamp_sec": 98.0
         },
         {
             "question": "How does federated learning address privacy concerns in AI?",
@@ -250,7 +356,8 @@ DEMO_QUESTIONS = {
             "option_c": "By deleting all user data after training",
             "option_d": "By using only public data",
             "correct_answer": "B",
-            "explanation": "Federated learning enables machine learning models to be trained across multiple decentralized devices while keeping the raw data local, thus preserving user privacy."
+            "explanation": "Federated learning enables machine learning models to be trained across multiple decentralized devices while keeping the raw data local, thus preserving user privacy.",
+            "source_timestamp_sec": 74.0
         },
         {
             "question": "Why is explainable AI (XAI) important for the future of AI development?",
@@ -259,7 +366,8 @@ DEMO_QUESTIONS = {
             "option_c": "It reduces the cost of AI",
             "option_d": "It makes AI smaller in size",
             "correct_answer": "B",
-            "explanation": "Explainable AI makes AI decision-making processes transparent, which is crucial for trust, accountability, and regulatory compliance in critical applications."
+            "explanation": "Explainable AI makes AI decision-making processes transparent, which is crucial for trust, accountability, and regulatory compliance in critical applications.",
+            "source_timestamp_sec": 14.5
         },
         {
             "question": "What combination does Quantum AI represent?",
@@ -268,7 +376,8 @@ DEMO_QUESTIONS = {
             "option_c": "Quantum mechanics and networking",
             "option_d": "Quantum theory and statistics",
             "correct_answer": "B",
-            "explanation": "Quantum AI combines quantum computing with artificial intelligence, potentially enabling AI to solve complex problems exponentially faster than classical computers."
+            "explanation": "Quantum AI combines quantum computing with artificial intelligence, potentially enabling AI to solve complex problems exponentially faster than classical computers.",
+            "source_timestamp_sec": 14.5
         }
     ]
 }

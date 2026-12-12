@@ -1,1288 +1,89 @@
 {% extends "base.html" %}
 
-{% block title %}{{ video.original_name }} — Results{% endblock %}
-
-{% block head %}
-<style>
-/* AI Educational Summary Styling */
-.summary-text {
-    font-size: 1rem;
-    line-height: 1.8;
-    color: var(--text);
-}
-.summary-section-title {
-    font-size: 1.15rem;
-    font-weight: 700;
-    color: var(--primary);
-    margin: 1.5rem 0 0.85rem 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--border);
-}
-.summary-section-title:first-child {
-    margin-top: 0;
-}
-.summary-section-title i {
-    font-size: 1rem;
-    color: var(--primary);
-    opacity: 0.9;
-}
-.summary-paragraph {
-    margin-bottom: 1.2rem;
-    color: var(--text);
-    font-size: 1.02rem;
-    line-height: 1.8;
-}
-.summary-points-list {
-    margin: 1rem 0 1.5rem 0;
-    padding-left: 0;
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-.summary-point-item {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--primary);
-    border-radius: var(--radius-sm);
-    padding: 12px 16px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: all 0.2s ease;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-}
-.summary-point-item:hover {
-    transform: translateX(4px);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-    border-left-color: var(--secondary);
-}
-.summary-point-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 2px;
-}
-.concept-code-tag {
-    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--primary);
-    background: var(--primary-light);
-    padding: 2px 8px;
-    border-radius: 4px;
-    border: 1px solid rgba(99, 102, 241, 0.25);
-}
-.concept-category-badge {
-    font-size: 0.78rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--secondary);
-    background: rgba(139, 92, 246, 0.1);
-    padding: 2px 8px;
-    border-radius: 12px;
-}
-.summary-point-desc {
-    color: var(--text);
-    font-size: 0.98rem;
-    line-height: 1.65;
-}
-.summary-simple-item {
-    padding-left: 14px;
-    position: relative;
-}
-.code-pill {
-    background: var(--bg-secondary);
-    color: var(--primary);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: monospace;
-    font-size: 0.92em;
-}
-.highlight-text {
-    font-weight: 700;
-    color: var(--primary);
-}
-.key-point-item strong {
-    color: var(--primary);
-    font-weight: 700;
-}
-
-/* GeeksforGeeks Topic Search Button & Cards */
-.btn-gfg {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    background: #2f8d46;
-    color: #ffffff !important;
-    border: none;
-    border-radius: var(--radius-sm, 8px);
-    padding: 9px 14px;
-    font-size: 0.88rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 5px rgba(47, 141, 70, 0.2);
-    text-decoration: none;
-    width: 100%;
-}
-.btn-gfg:hover {
-    background: #247238;
-    color: #ffffff !important;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(47, 141, 70, 0.3);
-}
-.btn-outline-gfg {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(47, 141, 70, 0.08);
-    color: #2f8d46 !important;
-    border: 1px solid rgba(47, 141, 70, 0.35);
-    border-radius: var(--radius-sm, 8px);
-    padding: 6px 12px;
-    font-size: 0.85rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    text-decoration: none;
-}
-.btn-outline-gfg:hover {
-    background: #2f8d46;
-    color: #ffffff !important;
-    border-color: #2f8d46;
-}
-.topic-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius, 12px);
-    padding: 20px;
-    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    cursor: pointer;
-    position: relative;
-}
-.topic-card:hover {
-    transform: translateY(-3px);
-    border-color: var(--primary);
-    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15);
-}
-.topic-card-top {
-    display: flex;
-    flex-direction: column;
-}
-.topic-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 12px;
-    gap: 8px;
-}
-.topic-header-row .topic-number {
-    margin-bottom: 0;
-}
-.topic-badges-group {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-}
-.topic-cat-badge {
-    font-size: 0.72rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--primary);
-    background: var(--primary-light, rgba(99, 102, 241, 0.1));
-    border: 1px solid rgba(99, 102, 241, 0.25);
-    padding: 2px 8px;
-    border-radius: 12px;
-}
-.topic-timestamp-badge {
-    font-size: 0.72rem;
-    font-weight: 700;
-    font-family: monospace;
-    color: #10b981;
-    background: rgba(16, 185, 129, 0.1);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    padding: 2px 8px;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    gap: 4px;
-}
-.topic-extract-banner {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 10px;
-    margin-bottom: 12px;
-    padding: 5px;
-    background: var(--bg-secondary, #f8fafc);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    transition: all 0.2s ease;
-}
-.topic-card:hover .topic-extract-banner {
-    border-color: rgba(99, 102, 241, 0.35);
-    background: rgba(99, 102, 241, 0.04);
-}
-.banner-main-btn {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 10px;
-    background: var(--primary-light, rgba(99, 102, 241, 0.1));
-    color: var(--primary);
-    border: 1px solid rgba(99, 102, 241, 0.25);
-    border-radius: 7px;
-    font-size: 0.81rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s ease;
-}
-.banner-main-btn:hover {
-    background: var(--primary);
-    color: #ffffff;
-}
-.btn-explain-simpler {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 11px;
-    background: linear-gradient(135deg, #f59e0b, #d97706);
-    color: #ffffff !important;
-    border: none;
-    border-radius: 7px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    box-shadow: 0 2px 5px rgba(217, 119, 6, 0.25);
-    white-space: nowrap;
-}
-.btn-explain-simpler:hover {
-    background: linear-gradient(135deg, #d97706, #b45309);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 8px rgba(217, 119, 6, 0.35);
-}
-.topic-desc {
-    flex-grow: 1;
-    margin-bottom: 10px;
-    line-height: 1.6;
-}
-.topic-actions {
-    margin-top: auto;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.topic-search-tip {
-    font-size: 0.78rem;
-    color: var(--text-muted, #64748b);
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    line-height: 1.4;
-}
-.toast-info {
-    border-left: 4px solid #2f8d46;
-}
-
-/* Extract Modal Styles */
-.extract-modal-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100vw;
-    height: 100vh;
-    background: rgba(15, 23, 42, 0.75);
-    backdrop-filter: blur(4px);
-    z-index: 9999;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-.extract-modal-backdrop.active {
-    display: flex;
-    animation: fadeIn 0.2s ease;
-}
-.extract-modal-card {
-    background: var(--bg-card, #ffffff);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 800px;
-    max-height: 90vh;
-    display: flex;
-    flex-direction: column;
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
-    animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    overflow: hidden;
-}
-@keyframes slideUp {
-    from { transform: translateY(20px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-}
-@keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-.extract-modal-header {
-    padding: 20px 24px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    background: var(--bg-secondary, #f8fafc);
-}
-.extract-modal-badge {
-    font-size: 0.74rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--primary);
-    background: var(--primary-light, rgba(99, 102, 241, 0.1));
-    border: 1px solid rgba(99, 102, 241, 0.25);
-    padding: 3px 10px;
-    border-radius: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-.extract-modal-header h3 {
-    margin: 8px 0 0 0;
-    font-size: 1.28rem;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-.extract-modal-close {
-    background: transparent;
-    border: none;
-    font-size: 1.8rem;
-    color: var(--text-muted);
-    cursor: pointer;
-    line-height: 1;
-    padding: 2px 8px;
-    border-radius: 6px;
-    transition: all 0.15s;
-}
-.extract-modal-close:hover {
-    color: var(--text);
-    background: var(--border);
-}
-.extract-modal-body {
-    padding: 24px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-}
-.extract-timestamp-banner {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: rgba(16, 185, 129, 0.08);
-    border: 1px solid rgba(16, 185, 129, 0.3);
-    border-radius: 10px;
-    padding: 10px 16px;
-    font-size: 0.94rem;
-    color: #065f46;
-}
-.extract-timestamp-banner strong {
-    font-family: monospace;
-    font-size: 1.1rem;
-    color: #047857;
-    margin-left: 4px;
-}
-.extract-verified-tag {
-    font-size: 0.78rem;
-    font-weight: 600;
-    background: #10b981;
-    color: #ffffff;
-    padding: 4px 10px;
-    border-radius: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-}
-.extract-section h4 {
-    font-size: 0.95rem;
-    margin: 0 0 8px 0;
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.extract-desc-text {
-    font-size: 0.98rem;
-    line-height: 1.7;
-    color: var(--text);
-    margin: 0;
-}
-.code-block-wrapper {
-    position: relative;
-    background: #0f172a;
-    border-radius: 10px;
-    border: 1px solid #334155;
-    overflow: hidden;
-}
-.code-block-header {
-    background: #1e293b;
-    color: #94a3b8;
-    padding: 8px 16px;
-    font-size: 0.8rem;
-    font-family: monospace;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid #334155;
-}
-.code-block-wrapper pre {
-    margin: 0;
-    padding: 16px;
-    overflow-x: auto;
-    color: #e2e8f0;
-    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-    font-size: 0.92rem;
-    line-height: 1.6;
-}
-.btn-copy-code {
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    color: #ffffff;
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 0.78rem;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-.btn-copy-code:hover {
-    background: rgba(255, 255, 255, 0.25);
-}
-.extract-raw-box {
-    background: var(--bg-secondary, #f8fafc);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-family: monospace;
-    font-size: 0.84rem;
-    color: var(--text-muted);
-    max-height: 120px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-    margin: 0;
-}
-.extract-modal-footer {
-    padding: 16px 24px;
-    border-top: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    background: var(--bg-secondary, #f8fafc);
-}
-/* Modal View Navigation (Extract vs Simpler) */
-.modal-view-nav {
-    display: flex;
-    background: var(--bg-secondary, #f8fafc);
-    border-bottom: 1px solid var(--border);
-    padding: 0 24px;
-    gap: 8px;
-}
-.modal-tab-btn {
-    background: transparent;
-    border: none;
-    border-bottom: 3px solid transparent;
-    padding: 12px 16px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.2s ease;
-}
-.modal-tab-btn:hover {
-    color: var(--primary);
-}
-.modal-tab-btn.active {
-    color: var(--primary);
-    border-bottom-color: var(--primary);
-    font-weight: 700;
-}
-.modal-tab-btn#tabBtnSimpler.active {
-    color: #d97706;
-    border-bottom-color: #d97706;
-}
-
-/* Simpler View Components */
-.simpler-welcome-banner {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 12px 18px;
-    background: rgba(245, 158, 11, 0.1);
-    border: 1px solid rgba(245, 158, 11, 0.3);
-    border-radius: 12px;
-    color: #92400e;
-}
-.simpler-welcome-banner i {
-    font-size: 1.6rem;
-    color: #d97706;
-}
-.simpler-welcome-banner strong {
-    display: block;
-    font-size: 0.98rem;
-    color: #78350f;
-}
-.simpler-welcome-banner span {
-    font-size: 0.84rem;
-    color: #92400e;
-}
-.simpler-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 16px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-}
-.simpler-card-title {
-    font-size: 0.96rem;
-    font-weight: 700;
-    color: var(--primary);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.simpler-body-text {
-    font-size: 0.98rem;
-    line-height: 1.75;
-    color: var(--text);
-    margin: 0;
-}
-.analogy-card {
-    border-left: 4px solid #f59e0b;
-    background: rgba(245, 158, 11, 0.03);
-}
-.analogy-card .simpler-card-title {
-    color: #d97706;
-}
-.code-breakdown-card {
-    border-left: 4px solid #3b82f6;
-    background: rgba(59, 130, 246, 0.03);
-}
-.code-breakdown-card .simpler-card-title {
-    color: #2563eb;
-}
-.line-by-line-container {
-    white-space: pre-line;
-    font-size: 0.94rem;
-    line-height: 1.85;
-    color: var(--text);
-}
-.line-by-line-container code {
-    background: var(--bg-secondary);
-    color: var(--primary);
-    padding: 2px 6px;
-    border-radius: 4px;
-    font-family: monospace;
-}
-.simpler-callout-card {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 18px;
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), rgba(217, 119, 6, 0.06));
-    border: 1px dashed rgba(217, 119, 6, 0.45);
-    border-radius: 12px;
-    cursor: pointer;
-    transition: all 0.2s ease;
-    margin-top: 6px;
-}
-.simpler-callout-card:hover {
-    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.14));
-    border-style: solid;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.18);
-}
-.callout-icon {
-    font-size: 1.5rem;
-    color: #d97706;
-}
-.callout-content {
-    flex-grow: 1;
-}
-.callout-content strong {
-    color: #78350f;
-    font-size: 0.96rem;
-    display: block;
-}
-.callout-content p {
-    margin: 2px 0 0 0;
-    font-size: 0.86rem;
-    color: #92400e;
-}
-.callout-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.86rem;
-    font-weight: 700;
-    color: #d97706;
-}
-
-/* --- Studio Result Header --- */
-.result-header {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 24px 28px;
-    margin-bottom: 28px;
-    box-shadow: var(--shadow-md);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    position: relative;
-    overflow: hidden;
-}
-.result-header::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: var(--primary-gradient);
-}
-.result-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-}
-.result-title {
-    font-size: 1.55rem;
-    font-weight: 800;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0;
-    line-height: 1.3;
-}
-.result-title-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    background: var(--primary-light);
-    color: var(--primary);
-    font-size: 1.25rem;
-    flex-shrink: 0;
-    border: 1px solid rgba(99, 102, 241, 0.2);
-}
-.meta-chips-group {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-top: 10px;
-    flex-wrap: wrap;
-}
-.meta-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 12px;
-    border-radius: var(--radius-full);
-    font-size: 0.82rem;
-    font-weight: 600;
-    background: var(--bg-secondary);
-    color: var(--text-secondary);
-    border: 1px solid var(--border);
-}
-.meta-chip-primary {
-    background: var(--primary-light);
-    color: var(--primary);
-    border-color: rgba(99, 102, 241, 0.25);
-}
-.meta-chip-success {
-    background: rgba(16, 185, 129, 0.1);
-    color: #10b981;
-    border-color: rgba(16, 185, 129, 0.25);
-}
-
-/* --- Interactive Segmented Tabs --- */
-.tabs {
-    display: flex;
-    gap: 8px;
-    background: var(--bg-secondary);
-    padding: 6px;
-    border-radius: 12px;
-    margin-bottom: 24px;
-    border: 1px solid var(--border);
-    backdrop-filter: blur(8px);
-}
-.tab {
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    padding: 13px 20px;
-    border-radius: 9px;
-    background: transparent;
-    border: none;
-    cursor: pointer;
-    font-weight: 700;
-    font-size: 0.94rem;
-    color: var(--text-secondary);
-    transition: all 0.22s ease;
-    font-family: inherit;
-    position: relative;
-}
-.tab:hover {
-    color: var(--text);
-    background: rgba(255, 255, 255, 0.05);
-}
-.tab.active {
-    background: var(--bg-card);
-    color: var(--primary);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-}
-[data-theme="dark"] .tab.active {
-    background: rgba(30, 41, 59, 0.9);
-    color: #818cf8;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-}
-.tab-badge {
-    background: var(--primary-light);
-    color: var(--primary);
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: 0.76rem;
-    font-weight: 700;
-}
-.tab.active .tab-badge {
-    background: var(--primary);
-    color: #ffffff;
-}
-
-/* --- Live Topics Toolbar & Search --- */
-.topics-toolbar {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 22px;
-    background: var(--bg-secondary);
-    padding: 18px 20px;
-    border-radius: 12px;
-    border: 1px solid var(--border);
-}
-.topic-search-row {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    position: relative;
-}
-.topic-search-box {
-    position: relative;
-    flex: 1;
-}
-.topic-search-box i.topic-search-icon {
-    position: absolute;
-    left: 16px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--text-muted);
-    font-size: 0.95rem;
-    pointer-events: none;
-}
-.topic-search-input {
-    width: 100%;
-    padding: 12px 42px 12px 44px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    color: var(--text);
-    font-size: 0.94rem;
-    font-family: inherit;
-    transition: all 0.2s ease;
-    box-shadow: var(--shadow);
-}
-.topic-search-input:focus {
-    outline: none;
-    border-color: var(--primary);
-    box-shadow: 0 0 0 3px var(--primary-glow);
-}
-.topic-search-clear {
-    position: absolute;
-    right: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: none;
-    border: none;
-    font-size: 1.3rem;
-    color: var(--text-muted);
-    cursor: pointer;
-    line-height: 1;
-    padding: 4px 8px;
-    border-radius: 4px;
-}
-.topic-search-clear:hover {
-    color: var(--text);
-}
-.topic-category-filters {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-}
-.cat-filter-btn {
-    padding: 6px 14px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-    background: var(--bg-card);
-    color: var(--text-secondary);
-    font-size: 0.83rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.18s ease;
-    font-family: inherit;
-}
-.cat-filter-btn:hover {
-    color: var(--primary);
-    border-color: var(--primary);
-    transform: translateY(-1px);
-}
-.cat-filter-btn.active {
-    background: var(--primary);
-    color: #ffffff;
-    border-color: var(--primary);
-    box-shadow: 0 2px 8px var(--primary-glow);
-}
-.topics-count-indicator {
-    font-size: 0.85rem;
-    color: var(--text-muted);
-    font-weight: 500;
-    margin-left: auto;
-}
-.topics-count-indicator strong {
-    color: var(--text);
-}
-
-/* Topic Card Modernization */
-.topic-card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 22px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: var(--shadow);
-    position: relative;
-}
-.topic-card:hover {
-    border-color: rgba(99, 102, 241, 0.4);
-    transform: translateY(-4px);
-    box-shadow: 0 12px 30px -8px rgba(99, 102, 241, 0.18);
-}
-[data-theme="dark"] .topic-card:hover {
-    box-shadow: 0 12px 30px -8px rgba(99, 102, 241, 0.3);
-}
-.topic-number {
-    width: 32px;
-    height: 32px;
-    background: var(--primary-gradient);
-    color: white;
-    border-radius: 9px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: 0.88rem;
-    box-shadow: 0 3px 8px rgba(99, 102, 241, 0.35);
-}
-.topic-title {
-    font-size: 1.06rem;
-    font-weight: 700;
-    margin: 10px 0 6px 0;
-    color: var(--text);
-    line-height: 1.4;
-}
-.topic-desc {
-    font-size: 0.91rem;
-/* --- Course Mastery Progress Bar --- */
-.mastery-progress-card {
-    margin-top: 16px;
-    background: var(--bg-secondary);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 12px 18px;
-}
-.mastery-progress-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 0.88rem;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 8px;
-}
-.mastery-progress-header i {
-    color: #10b981;
-    margin-right: 6px;
-}
-.mastery-progress-bar-bg {
-    width: 100%;
-    height: 10px;
-    background: var(--border);
-    border-radius: 10px;
-    overflow: hidden;
-}
-.mastery-progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, #6366f1, #10b981);
-    border-radius: 10px;
-    transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
-}
-
-/* --- Topic Mastery Status Pills --- */
-.topic-header-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-}
-.topic-mastery-status {
-    cursor: pointer;
-    user-select: none;
-}
-.status-indicator {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    padding: 3px 10px;
-    border-radius: 12px;
-    transition: all 0.2s ease;
-}
-.status-not-started {
-    background: rgba(148, 163, 184, 0.15);
-    color: var(--text-muted);
-    border: 1px solid rgba(148, 163, 184, 0.3);
-}
-.status-in-progress {
-    background: rgba(245, 158, 11, 0.15);
-    color: #d97706;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-}
-.status-mastered {
-    background: rgba(16, 185, 129, 0.18);
-    color: #059669;
-    border: 1px solid rgba(16, 185, 129, 0.4);
-    box-shadow: 0 0 8px rgba(16, 185, 129, 0.25);
-}
-
-/* --- TTS Buttons --- */
-.btn-tts {
-    background: rgba(99, 102, 241, 0.1);
-    color: var(--primary);
-    border: 1px solid rgba(99, 102, 241, 0.3);
-    border-radius: 20px;
-    padding: 5px 12px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-.btn-tts:hover {
-    background: var(--primary);
-    color: #ffffff;
-    transform: translateY(-1px);
-}
-.btn-tts.speaking {
-    background: #ef4444 !important;
-    color: #ffffff !important;
-    border-color: #ef4444 !important;
-    animation: pulseTts 1.5s infinite;
-}
-@keyframes pulseTts {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-}
-
-/* --- Interactive In-Browser Code Runner --- */
-.interactive-code-runner {
-    margin-top: 14px;
-    background: #090d16;
-    border: 1px solid #1e293b;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
-}
-.runner-header {
-    background: #0f172a;
-    padding: 10px 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #1e293b;
-}
-.runner-title {
-    font-family: var(--font-mono, monospace);
-    font-size: 0.85rem;
-    font-weight: 700;
-    color: #94a3b8;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.runner-title i {
-    color: #6366f1;
-}
-.runner-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-.btn-runner-reset {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.15);
-    color: #cbd5e1;
-    font-size: 0.78rem;
-    font-weight: 600;
-    padding: 4px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-.btn-runner-reset:hover {
-    background: rgba(255,255,255,0.15);
-    color: #ffffff;
-}
-.btn-runner-run {
-    background: linear-gradient(135deg, #10b981, #059669);
-    border: none;
-    color: #ffffff;
-    font-size: 0.82rem;
-    font-weight: 700;
-    padding: 6px 14px;
-    border-radius: 6px;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.2s;
-    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
-}
-.btn-runner-run:hover {
-    background: linear-gradient(135deg, #059669, #047857);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.6);
-}
-.runner-editor {
-    width: 100%;
-    min-height: 120px;
-    max-height: 280px;
-    padding: 14px 16px;
-    background: #090d16;
-    color: #e2e8f0;
-    font-family: var(--font-mono, 'Consolas', monospace);
-    font-size: 0.92rem;
-    line-height: 1.6;
-    border: none;
-    outline: none;
-    resize: vertical;
-    box-sizing: border-box;
-}
-.runner-editor:focus {
-    background: #0d1322;
-}
-.runner-terminal {
-    background: #020617;
-    border-top: 1px solid #1e293b;
-    padding: 12px 16px;
-}
-.terminal-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-size: 0.78rem;
-    color: #64748b;
-    font-family: var(--font-mono, monospace);
-}
-.terminal-badge {
-    background: rgba(16, 185, 129, 0.15);
-    color: #10b981;
-    padding: 2px 8px;
-    border-radius: 10px;
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-.terminal-badge.terminal-error {
-    background: rgba(239, 68, 68, 0.15);
-    color: #ef4444;
-}
-.terminal-content {
-    margin: 0;
-    font-family: var(--font-mono, 'Consolas', monospace);
-    font-size: 0.88rem;
-    line-height: 1.55;
-    color: #10b981;
-    white-space: pre-wrap;
-    max-height: 160px;
-    overflow-y: auto;
-}
-.terminal-content.error-text {
-    color: #f87171;
-}
-
-/* --- Interactive Self-Check Challenge Card in Modal --- */
-.quiz-challenge-card {
-    border-left: 4px solid #8b5cf6;
-    background: rgba(139, 92, 246, 0.04);
-}
-.quiz-challenge-card .simpler-card-title {
-    color: #8b5cf6;
-}
-.challenge-question-text {
-    font-size: 0.98rem;
-    font-weight: 600;
-    color: var(--text);
-    margin: 4px 0 10px 0;
-}
-.challenge-options-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-.challenge-option-btn {
-    text-align: left;
-    padding: 10px 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    font-size: 0.9rem;
-    color: var(--text);
-    cursor: pointer;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-.challenge-option-btn:hover {
-    border-color: var(--primary);
-    background: var(--primary-light);
-    transform: translateX(3px);
-}
-.challenge-option-btn.opt-correct {
-    background: rgba(16, 185, 129, 0.15) !important;
-    border-color: #10b981 !important;
-    color: #059669 !important;
-    font-weight: 700;
-}
-.challenge-option-btn.opt-incorrect {
-    background: rgba(239, 68, 68, 0.15) !important;
-    border-color: #ef4444 !important;
-    color: #dc2626 !important;
-}
-.challenge-explanation-box {
-    margin-top: 10px;
-    padding: 10px 14px;
-    background: var(--bg-secondary);
-    border-radius: 8px;
-    font-size: 0.88rem;
-    line-height: 1.5;
-    color: var(--text);
-    border-left: 3px solid #10b981;
-}
-</style>
-{% endblock %}
+{% block title %}{{ video.original_name }} | {{ app_name }}{% endblock %}
 
 {% block content %}
 <section class="page-section">
     <div class="container">
-        <!-- Video Info Header -->
         <div class="result-header">
             <div class="result-title-row">
-                <div style="flex: 1; min-width: 280px;">
+                <div style="flex: 1; min-width: 260px;">
                     <h1 class="result-title">
-                        <span class="result-title-icon"><i class="fas fa-video"></i></span>
+                        <span class="result-title-icon">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>
+                        </span>
                         <span>{{ video.original_name }}</span>
                     </h1>
                     <div class="meta-chips-group">
                         {% if video.is_demo %}
-                        <span class="meta-chip" style="background: var(--warning-bg); color: var(--warning); border-color: rgba(245,158,11,0.3);">
-                            <i class="fas fa-flask"></i> Demo Educational Video
+                        <span class="meta-chip" style="background-color: var(--highlight); border-color: var(--accent);">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6"/><path d="M10 9V3"/><path d="M14 9V3"/><path d="m6 21 3-9a2 2 0 0 1 1.9-1.4h2.2a2 2 0 0 1 1.9 1.4l3 9a1 1 0 0 1-1 1.3H7a1 1 0 0 1-1-1.3Z"/></svg>
+                            Demo Lecture
                         </span>
                         {% else %}
                         <span class="meta-chip meta-chip-primary">
-                            <i class="fas fa-brain"></i> AI Analyzed
+                            AI Analyzed
                         </span>
-                        {% if video.is_visual %}
-                        <span class="meta-chip meta-chip-success">
-                            <i class="fas fa-eye"></i> Visual OCR Frames Extracted
+                        {% if transcript_source == 'captions' %}
+                        <span class="meta-chip meta-chip-success" id="transcriptSourceBadge">
+                            Transcript: YouTube captions
+                        </span>
+                        {% elif transcript_source == 'whisper' %}
+                        <span class="meta-chip" id="transcriptSourceBadge">
+                            Transcript: Whisper
+                        </span>
+                        {% elif video.is_visual %}
+                        <span class="meta-chip meta-chip-success" id="transcriptSourceBadge">
+                            Visual OCR Frames
                         </span>
                         {% else %}
-                        <span class="meta-chip" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6; border-color: rgba(59, 130, 246, 0.25);">
-                            <i class="fas fa-microphone"></i> Audio Speech
+                        <span class="meta-chip" id="transcriptSourceBadge">
+                            Audio Speech
                         </span>
                         {% endif %}
                         {% endif %}
                         <span class="meta-chip">
-                            <i class="fas fa-layer-group"></i> {{ topics|length if topics else 0 }} Topics Extracted
-                        </span>
-                        <span class="meta-chip">
-                            <i class="fas fa-check-double"></i> Verified Course Material
+                            {{ topics|length if topics else 0 }} Topics
                         </span>
                     </div>
                 </div>
-                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                    {% if not video.is_demo %}
-                    <button class="btn btn-outline" id="reanalyzeBtn" onclick="reprocessEntireVideo()" title="Re-run audio or visual transcription and semantic summarization">
-                        <i class="fas fa-wand-magic-sparkles"></i> Re-analyze Video
+
+                <div class="result-header-actions">
+                    {% if video.youtube_url %}
+                    <form action="{{ url_for('upload') }}" method="POST" style="display: inline;">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="youtube_url" value="{{ video.youtube_url }}">
+                        <input type="hidden" name="force_reprocess" value="1">
+                        <button type="submit" class="btn btn-outline" id="reprocessYtBtn" title="Fetch fresh captions or audio and re-run pipeline">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            Re-process
+                        </button>
+                    </form>
+                    {% elif not video.is_demo %}
+                    <button type="button" class="btn btn-outline" id="reanalyzeBtn" onclick="reprocessEntireVideo()" title="Re-run transcription and summarization">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                        Re-analyze Video
                     </button>
                     {% endif %}
-                    <a href="{{ url_for('quiz', video_id=video.id) }}" class="btn btn-primary" style="box-shadow: 0 4px 16px rgba(99, 102, 241, 0.45);">
-                        <i class="fas fa-question-circle"></i> Generate Quiz
+                    <div class="pdf-export-group">
+                        <button type="button" class="btn btn-outline" id="downloadPdfBtn" onclick="downloadStudyPdf()" title="Download lecture summary as PDF">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><polyline points="9 15 12 18 15 15"/></svg>
+                            Download PDF
+                        </button>
+                        <label class="pdf-quiz-toggle" title="Include the latest quiz with answers and explanations">
+                            <input type="checkbox" id="includeQuizCheckbox"> Include quiz
+                        </label>
+                    </div>
+                    <a href="{{ url_for('quiz', video_id=video.id) }}" class="btn btn-primary">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        Generate Quiz
                     </a>
                 </div>
             </div>
 
-            <!-- Course Mastery Progress Bar -->
             <div class="mastery-progress-card">
                 <div class="mastery-progress-header">
-                    <span><i class="fas fa-graduation-cap"></i> <strong>Course Mastery Tracker</strong></span>
+                    <span>Study Progress</span>
                     <span id="masteryProgressStats">0 / {{ topics|length }} Mastered (0%)</span>
                 </div>
                 <div class="mastery-progress-bar-bg">
@@ -1291,124 +92,227 @@
             </div>
         </div>
 
-        <!-- Tabs -->
-        <div class="tabs">
-            <button class="tab active" data-tab="transcript" onclick="switchTab('transcript')">
-                <i class="fas fa-{% if video.is_visual %}eye{% else %}file-alt{% endif %}"></i>
-                <span>{% if video.is_visual %}Visual Content Log{% else %}Transcript{% endif %}</span>
-            </button>
-            <button class="tab" data-tab="summary" onclick="switchTab('summary')">
-                <i class="fas fa-brain"></i>
-                <span>AI Summary</span>
-            </button>
-            <button class="tab" data-tab="topics" onclick="switchTab('topics')">
-                <i class="fas fa-lightbulb"></i>
-                <span>Topics</span>
-                <span class="tab-badge" id="tabTopicsBadge">{{ topics|length if topics else 0 }}</span>
-            </button>
-        </div>
+        {% set default_summary_active = not (is_partial_processing and not cleaned_summary) %}
+        <div class="result-workspace">
+            <aside class="result-media-column">
+                {% if has_video_file %}
+                <div class="video-player-card" id="videoPlayerCard">
+                    <video id="lectureVideo" controls preload="metadata" src="{{ url_for('stream_video', video_id=video.id) }}">
+                        Your browser does not support HTML5 video playback.
+                    </video>
+                </div>
+                {% elif youtube_id %}
+                <div class="video-player-card" id="videoPlayerCard">
+                    <div class="youtube-embed-ratio">
+                        <iframe id="ytPlayerFrame"
+                                src="https://www.youtube.com/embed/{{ youtube_id }}?enablejsapi=1&rel=0"
+                                title="{{ video.original_name }}"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+                </div>
+                {% else %}
+                <div class="video-player-card" id="videoPlayerCard">
+                    <div style="padding: var(--space-4); background-color: var(--surface-alt); border-radius: var(--radius-btn); border: 1px solid var(--border);">
+                        <strong style="display: block; margin-bottom: 4px;">Interactive Lecture Chapters</strong>
+                        <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">Click any chapter, topic, or transcript timestamp to preview synchronized segment tracking.</p>
+                    </div>
+                </div>
+                {% endif %}
 
-        <!-- Transcript Tab -->
-        <div class="tab-content active" id="tab-transcript">
+                <!-- Floating Glass Video Control Bar (Glass permitted per C1) -->
+                <div class="floating-video-bar" id="floatingVideoBar" aria-label="Video quick controls">
+                    <div class="floating-video-controls">
+                        <button type="button" class="btn btn-sm btn-outline" onclick="nudgeVideo(-10)" title="Back 10 seconds" aria-label="Back 10 seconds">-10s</button>
+                        <button type="button" class="btn btn-sm btn-primary" id="floatingPlayBtn" onclick="togglePlayPause()" title="Play or pause video">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                            <span>Play</span>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline" onclick="nudgeVideo(10)" title="Forward 10 seconds" aria-label="Forward 10 seconds">+10s</button>
+                    </div>
+                    <span class="floating-time-chip" id="floatingTimeChip">00:00</span>
+                    <span class="floating-chapter-label" id="floatingChapterLabel">Ready</span>
+                </div>
+
+                <!-- Solid Chapters Outline Panel -->
+                <div class="chapters-card">
+                    <div class="chapters-header">
+                        <h2>Chapters</h2>
+                        <span class="tab-badge" id="chaptersCountBadge">{{ topics|length if topics else 0 }}</span>
+                    </div>
+                    <div class="chapters-list" id="chaptersList">
+                        {% for topic in topics %}
+                        <button type="button" class="chapter-row" onclick="seekVideo({{ topic.timestamp_sec | default(0) }})">
+                            <span class="chapter-row-title">{{ loop.index }}. {{ topic.title }}</span>
+                            <span class="sample-chip">{{ topic.timestamp or (topic.timestamp_sec | mmss if topic.timestamp_sec is not none else '00:00') }}</span>
+                        </button>
+                        {% endfor %}
+                        {% if not topics %}
+                        <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">Chapters appear once topics are ready.</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </aside>
+
+            <div class="result-notes-column">
+                <div class="tabs" role="tablist" aria-label="Lecture note sections">
+                    <button type="button" class="tab {% if default_summary_active %}active{% endif %}" role="tab" aria-selected="{{ 'true' if default_summary_active else 'false' }}" aria-controls="tab-summary" data-tab="summary" onclick="switchTab('summary')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                        <span>Summary</span>
+                    </button>
+                    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="tab-topics" data-tab="topics" onclick="switchTab('topics')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        <span>Topics</span>
+                        <span class="tab-badge" id="tabTopicsBadge">{{ topics|length if topics else 0 }}</span>
+                    </button>
+                    <button type="button" class="tab {% if not default_summary_active %}active{% endif %}" role="tab" aria-selected="{{ 'false' if default_summary_active else 'true' }}" aria-controls="tab-transcript" data-tab="transcript" onclick="switchTab('transcript')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>{% if video.is_visual %}Visual Log{% else %}Transcript{% endif %}</span>
+                    </button>
+                    <button type="button" class="tab" role="tab" aria-selected="false" aria-controls="tab-ask" data-tab="ask" onclick="switchTab('ask')">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <span>Ask</span>
+                    </button>
+                    <div class="tab-indicator" id="tabIndicator" aria-hidden="true"></div>
+                </div>
+
+                <div class="tab-content {% if not default_summary_active %}active{% endif %}" id="tab-transcript" role="tabpanel">
             <div class="content-card">
                 <div class="content-card-header">
-                    <h2><i class="fas fa-{% if video.is_visual %}eye{% else %}file-alt{% endif %}"></i> {% if video.is_visual %}On-Screen Visual Content & Notes{% else %}Video Transcript{% endif %}</h2>
+                    <h2>{% if video.is_visual %}On-Screen Visual Content &amp; Notes{% else %}Video Transcript{% endif %}</h2>
                     <div class="content-actions">
-                        <button class="btn btn-sm btn-outline" onclick="copyText('transcriptText')">
-                            <i class="fas fa-copy"></i> Copy
+                        <button type="button" class="btn btn-sm btn-outline" onclick="copyText('transcriptText', this)">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span>Copy</span>
                         </button>
                     </div>
                 </div>
                 <div class="content-card-body">
-                    <!-- Live Search inside Visual Transcript -->
-                    <div style="margin-bottom: 16px;">
+                    <div style="margin-bottom: var(--space-4);">
                         <div class="topic-search-box">
-                            <i class="fas fa-search topic-search-icon"></i>
-                            <input type="text" id="transcriptSearchInput" class="topic-search-input" placeholder="Search visual frames and transcript by keyword or timestamp (e.g. 06:12:28, RAM, def, class)..." oninput="filterTranscriptLog()" />
+                            <svg class="icon icon-sm topic-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="transcriptSearchInput" class="topic-search-input" placeholder="Search transcript by keyword or timestamp..." oninput="filterTranscriptLog()" />
                         </div>
                     </div>
                     <div class="transcript-text" id="transcriptText">
+                        {% if segments %}
+                        <div class="segments-list" id="segmentsList">
+                            {% for seg in segments %}
+                            <div class="segment-item"
+                                 data-start="{{ seg.start_sec }}"
+                                 data-end="{{ seg.end_sec }}"
+                                 onclick="seekVideo({{ seg.start_sec }})"
+                                 title="Click to jump to {{ seg.start_sec | mmss }}">
+                                <span class="segment-time">{{ seg.start_sec | mmss }}</span>
+                                <span class="segment-body">{{ seg.text }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
                         {{ video.transcript | default("No transcript available.", true) }}
+                        {% endif %}
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Summary Tab -->
-        <div class="tab-content" id="tab-summary">
+        <div class="tab-content {% if default_summary_active %}active{% endif %}" id="tab-summary" role="tabpanel">
             <div class="content-card">
                 <div class="content-card-header">
-                    <h2><i class="fas fa-brain"></i> AI Summary</h2>
+                    <h2>AI Summary</h2>
                     <div class="content-actions">
-                        <button class="btn btn-sm btn-tts" id="summaryTtsBtn" onclick="toggleSummarySpeech()" title="Listen to AI Summary read aloud">
-                            <i class="fas fa-volume-high"></i> <span>Listen 🔊</span>
+                        <button type="button" class="btn btn-sm btn-outline" id="summaryTtsBtn" onclick="toggleSummarySpeech()" title="Listen to AI Summary read aloud">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <span>Listen</span>
                         </button>
-                        <button class="btn btn-sm btn-outline" onclick="copyText('summaryText')">
-                            <i class="fas fa-copy"></i> Copy
+                        <button type="button" class="btn btn-sm btn-outline" onclick="copyText('summaryText', this)">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span>Copy</span>
                         </button>
                         {% if not video.is_demo %}
-                        <button class="btn btn-sm btn-outline" id="regenerateBtn" onclick="regenerateSummary()">
-                            <i class="fas fa-sync-alt"></i> Regenerate
+                        <button type="button" class="btn btn-sm btn-outline" id="regenerateBtn" onclick="regenerateSummary()">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            <span>Regenerate</span>
                         </button>
                         {% endif %}
                     </div>
                 </div>
                 <div class="content-card-body">
-                    <div id="rawSummaryData" style="display:none;">{{ video.summary | default("No summary available.", true) }}</div>
+                    {% if is_partial_processing and not cleaned_summary %}
+                    <div id="rawSummaryData" style="display:none;"></div>
                     <div class="summary-text" id="summaryText">
-                        {{ video.summary | default("No summary available.", true) }}
+                        <div class="early-loading-box" id="summaryLoadingState">
+                            <p class="early-loading-label">Summary is still being generated in the background...</p>
+                            <div class="skeleton-line"></div>
+                            <div class="skeleton-line skeleton-line-med"></div>
+                            <div class="skeleton-line skeleton-line-short"></div>
+                        </div>
                     </div>
+                    {% else %}
+                    <div id="rawSummaryData" style="display:none;">{{ cleaned_summary | default("No summary available.", true) }}</div>
+                    <div class="summary-text" id="summaryText">
+                        {{ cleaned_summary | default("No summary available.", true) }}
+                    </div>
+                    {% endif %}
                 </div>
             </div>
 
-            <!-- Key Points -->
             <div class="content-card">
                 <div class="content-card-header">
-                    <h2><i class="fas fa-star"></i> Key Points</h2>
+                    <h2>Key Points</h2>
                 </div>
                 <div class="content-card-body">
                     <ul class="key-points-list" id="keyPointsList">
                         {% for point in key_points %}
                         <li class="key-point-item">
                             <span class="key-point-bullet">{{ loop.index }}</span>
-                            <span>{{ point }}</span>
+                            <span class="key-point-text">{{ point.text if point is mapping else point }}</span>
+                            {% if point is mapping and point.timestamp_sec is not none %}
+                            <button type="button" class="timestamp-jump-link" onclick="seekVideo({{ point.timestamp_sec }})" title="Jump video to {{ point.timestamp_sec | mmss }}">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                                {{ point.timestamp_sec | mmss }}
+                            </button>
+                            {% endif %}
                         </li>
                         {% endfor %}
                         {% if not key_points %}
-                        <li class="key-point-item">No key points available.</li>
+                        <li class="key-point-item" id="keyPointsLoadingState">
+                            {% if is_partial_processing %}Still being generated...{% else %}No key points available.{% endif %}
+                        </li>
                         {% endif %}
                     </ul>
                 </div>
             </div>
         </div>
 
-        <!-- Topics Tab -->
-        <div class="tab-content" id="tab-topics">
+        <div class="tab-content" id="tab-topics" role="tabpanel">
             <div class="content-card">
                 <div class="content-card-header">
                     <div>
-                        <h2><i class="fas fa-lightbulb"></i> Topics Covered in Video</h2>
-                        <p style="margin: 4px 0 0 0; font-size: 0.92rem; color: var(--text-secondary);">
-                            <i class="fas fa-hand-pointer" style="color: var(--primary);"></i> Click any topic to view the <strong>exact video extract &amp; code</strong> or click <strong>💡 Explain Simpler</strong> for beginner analogies.
+                        <h2>Topics Covered in Video</h2>
+                        <p style="margin: 4px 0 0 0; font-size: 0.9rem; color: var(--text-muted);">
+                            Select any topic to inspect the exact extract and code example, or open a simpler explanation.
                         </p>
                     </div>
                     <div class="content-actions">
-                        <a href="https://www.geeksforgeeks.org/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-gfg" title="Visit official GeeksforGeeks website">
-                            <i class="fas fa-external-link-alt"></i> GeeksforGeeks.org
+                        <button type="button" class="btn btn-sm btn-outline" id="regenerateTopicsBtn" onclick="regenerateTopics()" title="Filter intro/outro and regenerate teaching topics">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                            Regenerate topics
+                        </button>
+                        <a href="https://www.geeksforgeeks.org/" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline" title="Visit GeeksforGeeks">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                            GeeksforGeeks.org
                         </a>
                     </div>
                 </div>
                 <div class="content-card-body">
-                    <!-- Live Search & Filter Toolbar -->
                     <div class="topics-toolbar">
-                        <div class="topic-search-row">
-                            <div class="topic-search-box">
-                                <i class="fas fa-search topic-search-icon"></i>
-                                <input type="text" id="topicSearchInput" class="topic-search-input" placeholder="Search topics (e.g. loops, class, inheritance, functions, variables)..." oninput="filterTopics()" />
-                                <button type="button" class="topic-search-clear" id="topicSearchClear" onclick="clearTopicSearch()" style="display: none;" title="Clear search">&times;</button>
-                            </div>
+                        <div class="topic-search-box">
+                            <svg class="icon icon-sm topic-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                            <input type="text" id="topicSearchInput" class="topic-search-input" placeholder="Search topics (e.g. loops, class, functions)..." oninput="filterTopics()" />
+                            <button type="button" class="topic-search-clear" id="topicSearchClear" onclick="clearTopicSearch()" style="display: none;" aria-label="Clear topic search">&times;</button>
                         </div>
-                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <div class="topics-toolbar-meta">
                             <div class="topic-category-filters" id="topicCategoryFilters">
                                 <button type="button" class="cat-filter-btn active" data-cat="all" onclick="filterByCategory('all', this)">All ({{ topics|length }})</button>
                             </div>
@@ -1420,139 +324,184 @@
 
                     <div class="topics-grid" id="topicsGrid">
                         {% for topic in topics %}
-                        <div class="topic-card" data-category="{{ topic.category | lower if topic.category else '' }}" data-search="{{ (topic.title ~ ' ' ~ topic.description ~ ' ' ~ (topic.category or '')) | lower }}" onclick="showTopicExtractModal({{ loop.index0 }}, 'extract')" title="Click to view exact information extracted from the video for '{{ topic.title | escape }}'">
-                            <div class="topic-card-top">
+                        {% set imp = (topic.importance | default('core') | lower) if topic.importance else 'core' %}
+                        {% set is_long_desc = (topic.description | default('')) | length > 140 %}
+                        <div class="topic-card" data-category="{{ topic.category | lower if topic.category else '' }}" data-search="{{ (topic.title ~ ' ' ~ topic.description ~ ' ' ~ (topic.category or '') ~ ' ' ~ ((topic.key_terms or []) | join(' '))) | lower }}" onclick="showTopicExtractModal({{ loop.index0 }}, 'extract')" title="Open details for '{{ topic.title | escape }}'">
+                            <div>
                                 <div class="topic-header-row">
                                     <div style="display: flex; align-items: center; gap: 8px;">
                                         <div class="topic-number">{{ loop.index }}</div>
-                                        <div class="topic-mastery-status" onclick="event.stopPropagation(); toggleTopicStatus({{ loop.index0 }});" title="Click to cycle status: Not Started ➔ Studying ➔ Mastered">
-                                            <span class="status-indicator status-not-started" id="topicStatusPill-{{ loop.index0 }}">
-                                                <i class="far fa-circle"></i> Not Started
-                                            </span>
+                                        <span class="topic-importance-badge importance-{{ imp }}">{{ imp }}</span>
+                                        <div class="topic-mastery-status" onclick="event.stopPropagation(); toggleTopicStatus({{ loop.index0 }});" title="Click to cycle status: Not Started -> Studying -> Mastered">
+                                            <span class="status-indicator" id="topicStatusPill-{{ loop.index0 }}">Not Started</span>
                                         </div>
                                     </div>
                                     <div class="topic-badges-group">
                                         {% if topic.category %}
                                         <span class="topic-cat-badge">{{ topic.category }}</span>
                                         {% endif %}
-                                        {% if topic.timestamp %}
+                                        {% if topic.timestamp_sec is not none %}
+                                        <button type="button" class="topic-timestamp-badge timestamp-jump-link" onclick="event.stopPropagation(); seekVideo({{ topic.timestamp_sec }})" title="Jump video to {{ topic.timestamp_sec | mmss }}">
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                                            {{ topic.timestamp_sec | mmss }}
+                                        </button>
+                                        {% elif topic.timestamp %}
                                         <span class="topic-timestamp-badge" title="Video timestamp">
-                                            <i class="fas fa-clock"></i> {{ topic.timestamp }}
+                                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                                            {{ topic.timestamp }}
                                         </span>
                                         {% endif %}
                                     </div>
                                 </div>
                                 <h3 class="topic-title">{{ topic.title }}</h3>
-                                <p class="topic-desc">{{ topic.description }}</p>
+                                <p class="topic-desc {% if is_long_desc %}clamped{% endif %}" id="topicDesc-{{ loop.index0 }}">{{ topic.description }}</p>
+                                {% if is_long_desc %}
+                                <button type="button" class="topic-expand-btn" aria-expanded="false" onclick="event.stopPropagation(); toggleTopicDesc(this, 'topicDesc-{{ loop.index0 }}')">Show more</button>
+                                {% endif %}
+                                {% if topic.key_terms %}
+                                <div class="topic-key-terms" aria-label="Key terms">
+                                    {% for term in topic.key_terms[:4] %}
+                                    <span class="key-term-chip">{{ term }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
 
-                                <!-- Button with nested Explain Simpler button -->
                                 <div class="topic-extract-banner">
-                                    <div class="banner-main-btn" onclick="showTopicExtractModal({{ loop.index0 }}, 'extract')" title="View exact code &amp; demonstration from video">
-                                        <i class="fas fa-circle-play"></i>
-                                        <span>Exact Video Extract &amp; Code</span>
-                                    </div>
-                                    <button type="button" class="btn-explain-simpler" onclick="event.stopPropagation(); showTopicExtractModal({{ loop.index0 }}, 'simpler')" title="Explain this topic &amp; code in super simple beginner-friendly words">
-                                        <i class="fas fa-wand-magic-sparkles"></i>
-                                        <span>Explain Simpler 💡</span>
+                                    <button type="button" class="banner-main-btn" onclick="event.stopPropagation(); showTopicExtractModal({{ loop.index0 }}, 'extract')">
+                                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                        <span>Exact Video Extract</span>
+                                    </button>
+                                    <button type="button" class="btn-explain-simpler" onclick="event.stopPropagation(); showTopicExtractModal({{ loop.index0 }}, 'simpler')">
+                                        <span>Explain Simpler</span>
                                     </button>
                                 </div>
                             </div>
                             <div class="topic-actions" onclick="event.stopPropagation();">
-                                <button class="btn btn-gfg" onclick="openGeeksForGeeks('{{ topic.title | escape }}')" title="Search '{{ topic.title | escape }}' on official GeeksforGeeks website">
-                                    <i class="fas fa-search"></i> Search on GeeksforGeeks
+                                <button type="button" class="btn btn-gfg" onclick="openGeeksForGeeks('{{ topic.title | escape }}')">
+                                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                    Search on GeeksforGeeks
                                 </button>
-                                <span class="topic-search-tip">
-                                    <i class="fas fa-arrow-up-right-from-square"></i> Open topic tutorials on GeeksforGeeks
-                                </span>
+                                <span class="topic-search-tip">Open topic tutorials on GeeksforGeeks</span>
                             </div>
                         </div>
                         {% endfor %}
                         {% if not topics %}
-                        <p>No topics extracted yet.</p>
+                            {% if is_partial_processing %}
+                                {% for _ in range(3) %}
+                                <div class="topic-card topic-skeleton-card" aria-hidden="true">
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                    <div class="skeleton-line skeleton-line-med"></div>
+                                    <div class="skeleton-line"></div>
+                                    <div class="skeleton-line skeleton-line-short"></div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                            <p id="topicsEmptyNote">No teaching topics extracted yet.</p>
+                            {% endif %}
                         {% endif %}
                     </div>
                 </div>
             </div>
 
-            <!-- Quiz CTA -->
             <div class="quiz-cta-card">
                 <div class="quiz-cta-content">
-                    <i class="fas fa-question-circle quiz-cta-icon"></i>
+                    <svg class="icon icon-lg quiz-cta-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
                     <div>
                         <h3>Ready to Test Your Knowledge?</h3>
-                        <p>Generate a quiz based on the topics above and see how well you understand the material.</p>
+                        <p>Generate a practice quiz grounded in the topics above and review any missed answers.</p>
                     </div>
                 </div>
                 <a href="{{ url_for('quiz', video_id=video.id) }}" class="btn btn-primary btn-lg">
-                    <i class="fas fa-play"></i> Generate Quiz
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    Generate Quiz
                 </a>
+            </div>
+        </div>
+
+        <div class="tab-content" id="tab-ask" role="tabpanel">
+            <div class="ask-video-card" id="askVideoCard">
+                <div class="ask-video-header">
+                    <svg class="icon" style="color: var(--primary); flex-shrink: 0; margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                    <div>
+                        <h3>Ask a Question About This Video</h3>
+                        <p>Answers come strictly from the lecture transcript with clickable timestamp citations.</p>
+                    </div>
+                </div>
+                <form class="ask-video-form" onsubmit="event.preventDefault(); askVideoQuestion();">
+                    <input type="text" id="askQuestionInput" class="ask-question-input"
+                           maxlength="300"
+                           placeholder="e.g., What are variables or how does binary search work?"
+                           required>
+                    <button type="submit" class="btn btn-primary" id="askQuestionBtn">
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                        Ask
+                    </button>
+                </form>
+                <div class="ask-answer-box" id="askAnswerBox" style="display: none;">
+                    <div class="ask-answer-text" id="askAnswerText"></div>
+                    <div class="ask-sources-list" id="askSourcesList"></div>
+                </div>
+            </div>
+        </div>
             </div>
         </div>
     </div>
 
-    <!-- Exact Video Information & Simpler Explanation Modal -->
     <div class="extract-modal-backdrop" id="extractModalBackdrop" onclick="closeExtractModal(event)">
         <div class="extract-modal-card" onclick="event.stopPropagation()">
             <div class="extract-modal-header">
                 <div>
-                    <span class="extract-modal-badge" id="modalCategoryBadge"><i class="fas fa-video"></i> Video Extract</span>
-                    <h3 id="modalTopicTitle"><i class="fas fa-laptop-code"></i> Topic Title</h3>
+                    <span class="meta-chip" id="modalCategoryBadge">Video Extract</span>
+                    <h3 id="modalTopicTitle" style="margin-top: 6px;">Topic Title</h3>
                 </div>
-                <button class="extract-modal-close" onclick="closeExtractModal()" title="Close">&times;</button>
+                <button type="button" class="extract-modal-close" onclick="closeExtractModal()" title="Close" aria-label="Close">&times;</button>
             </div>
 
-            <!-- Modal View Switcher Navigation -->
             <div class="modal-view-nav">
                 <button type="button" class="modal-tab-btn active" id="tabBtnExtract" onclick="switchModalView('extract')">
-                    <i class="fas fa-code"></i> Exact Video Extract &amp; Code
+                    Exact Video Extract &amp; Code
                 </button>
                 <button type="button" class="modal-tab-btn" id="tabBtnSimpler" onclick="switchModalView('simpler')">
-                    <i class="fas fa-wand-magic-sparkles"></i> Explain Even Simpler 💡
+                    Explain Even Simpler
                 </button>
             </div>
 
             <div class="extract-modal-body">
-                <!-- VIEW 1: Exact Video Extract & Code -->
                 <div id="viewExtractContainer">
                     <div class="extract-timestamp-banner">
                         <div>
-                            <i class="fas fa-clock"></i> Exact Video Timestamp: <strong id="modalTimestamp">00:00:00</strong>
+                            Timestamp: <strong id="modalTimestamp">00:00:00</strong>
                         </div>
-                        <span class="extract-verified-tag"><i class="fas fa-check-circle"></i> Extracted from Video Frame</span>
-                    </div>
-                    
-                    <div class="extract-section">
-                        <h4><i class="fas fa-info-circle"></i> Course Slide Notes:</h4>
-                        <p id="modalDescription" class="extract-desc-text"></p>
+                        <span class="extract-verified-tag">Extracted from Lecture</span>
                     </div>
 
-                    <div class="extract-section" id="modalCodeSection">
-                        <h4><i class="fas fa-code"></i> Code / Demonstration Shown on Screen:</h4>
+                    <div class="extract-section" style="margin-bottom: var(--space-4);">
+                        <h4>Course Notes</h4>
+                        <p id="modalDescription" style="color: var(--text-muted); margin-top: 4px;"></p>
+                    </div>
+
+                    <div class="extract-section" id="modalCodeSection" style="margin-bottom: var(--space-4);">
+                        <h4>Code / Demonstration Shown</h4>
                         <div class="code-block-wrapper">
                             <div class="code-block-header">
-                                <span><i class="fas fa-terminal"></i> Python Demonstration</span>
-                                <button class="btn-copy-code" onclick="copyModalCode()"><i class="fas fa-copy"></i> Copy</button>
+                                <span>Python Demonstration</span>
+                                <button type="button" class="btn-copy-code" onclick="copyModalCode(this)">Copy</button>
                             </div>
                             <pre><code id="modalCodeSnippet"></code></pre>
                         </div>
 
-                        <!-- In-Browser Python Code Runner -->
                         <div class="interactive-code-runner" id="modalRunnerSection">
                             <div class="runner-header">
-                                <span class="runner-title"><i class="fas fa-terminal"></i> Interactive Python Sandbox</span>
+                                <span class="runner-title">Interactive Python Sandbox</span>
                                 <div class="runner-actions">
-                                    <button type="button" class="btn-runner-reset" onclick="resetRunnerCode()" title="Reset code to original example">
-                                        <i class="fas fa-rotate-left"></i> Reset
-                                    </button>
-                                    <button type="button" class="btn-runner-run" id="btnRunCode" onclick="executeCurrentCode()">
-                                        <i class="fas fa-play"></i> Run Code ⚡
-                                    </button>
+                                    <button type="button" class="btn-runner-reset" onclick="resetRunnerCode()">Reset</button>
+                                    <button type="button" class="btn-runner-run" id="btnRunCode" onclick="executeCurrentCode()">Run Code</button>
                                 </div>
                             </div>
                             <textarea class="runner-editor" id="modalCodeEditor" spellcheck="false" placeholder="# Type or edit Python code here..."></textarea>
                             <div class="runner-terminal" id="modalTerminalOutput" style="display: none;">
                                 <div class="terminal-bar">
-                                    <span><i class="fas fa-circle" style="color: #ef4444; font-size: 0.65rem;"></i> <i class="fas fa-circle" style="color: #f59e0b; font-size: 0.65rem;"></i> <i class="fas fa-circle" style="color: #10b981; font-size: 0.65rem;"></i> Console Output</span>
+                                    <span>Console Output</span>
                                     <span class="terminal-badge" id="terminalStatusBadge">Exit: 0</span>
                                 </div>
                                 <pre class="terminal-content" id="terminalStdoutText"></pre>
@@ -1560,61 +509,50 @@
                         </div>
                     </div>
 
-                    <div class="extract-section" id="modalRawSection">
-                        <h4><i class="fas fa-camera"></i> Raw Visual Frame Text:</h4>
+                    <div class="extract-section" id="modalRawSection" style="margin-bottom: var(--space-4);">
+                        <h4>Raw Visual Frame Text</h4>
                         <pre class="extract-raw-box" id="modalRawText"></pre>
                     </div>
 
-                    <!-- Callout to switch to simpler view -->
                     <div class="simpler-callout-card" onclick="switchModalView('simpler')">
-                        <div class="callout-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
-                        <div class="callout-content">
-                            <strong>Want this code explained even simpler?</strong>
-                            <p>Click here for a plain-English breakdown, real-life analogy, and line-by-line explanation!</p>
+                        <div>
+                            <strong>Want a plain-English explanation?</strong>
+                            <p style="margin: 2px 0 0 0; font-size: 0.88rem; color: var(--text-muted);">View analogy, line-by-line breakdown, and quick self-check.</p>
                         </div>
-                        <div class="callout-btn">
-                            <span>Explain Simpler</span> <i class="fas fa-arrow-right"></i>
-                        </div>
+                        <span class="btn btn-sm btn-outline">Explain Simpler</span>
                     </div>
                 </div>
 
-                <!-- VIEW 2: Explain Even Simpler -->
                 <div id="viewSimplerContainer" style="display: none;">
-                    <div class="simpler-welcome-banner" style="justify-content: space-between;">
-                        <div style="display: flex; align-items: center; gap: 14px;">
-                            <i class="fas fa-lightbulb"></i>
-                            <div>
-                                <strong>Beginner-Friendly Concept Breakdown</strong>
-                                <span>Explained in plain English without confusing technical jargon</span>
-                            </div>
+                    <div class="simpler-welcome-banner">
+                        <div>
+                            <strong>Beginner-Friendly Concept Breakdown</strong>
+                            <div style="font-size: 0.86rem; color: var(--text-muted);">Explained in plain English</div>
                         </div>
-                        <button type="button" class="btn btn-sm btn-tts" id="simplerTtsBtn" onclick="toggleSimplerSpeech()" title="Listen to this explanation read aloud">
-                            <i class="fas fa-volume-high"></i> <span>Listen 🔊</span>
+                        <button type="button" class="btn btn-sm btn-outline" id="simplerTtsBtn" onclick="toggleSimplerSpeech()">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                            <span>Listen</span>
                         </button>
                     </div>
 
-                    <!-- Card A: In Plain English -->
                     <div class="simpler-card">
-                        <div class="simpler-card-title"><i class="fas fa-comment-dots"></i> In Plain English:</div>
-                        <p id="modalSimplerExplanation" class="simpler-body-text"></p>
+                        <div class="simpler-card-title">In Plain English</div>
+                        <p id="modalSimplerExplanation"></p>
                     </div>
 
-                    <!-- Card B: Real-Life Analogy -->
-                    <div class="simpler-card analogy-card">
-                        <div class="simpler-card-title"><i class="fas fa-mug-hot"></i> Real-Life Analogy:</div>
-                        <p id="modalSimpleAnalogy" class="simpler-body-text"></p>
+                    <div class="simpler-card">
+                        <div class="simpler-card-title">Real-Life Analogy</div>
+                        <p id="modalSimpleAnalogy"></p>
                     </div>
 
-                    <!-- Card C: Line-by-Line Code Breakdown -->
-                    <div class="simpler-card code-breakdown-card">
-                        <div class="simpler-card-title"><i class="fas fa-list-check"></i> What Each Line of Code Does:</div>
-                        <div id="modalLineByLine" class="line-by-line-container"></div>
+                    <div class="simpler-card">
+                        <div class="simpler-card-title">Line-by-Line Walkthrough</div>
+                        <div id="modalLineByLine"></div>
                     </div>
 
-                    <!-- Card D: Interactive Self-Check Challenge -->
-                    <div class="simpler-card quiz-challenge-card" id="modalQuizChallengeCard">
-                        <div class="simpler-card-title"><i class="fas fa-bullseye"></i> Quick Self-Check Challenge:</div>
-                        <p id="modalChallengeQuestion" class="challenge-question-text"></p>
+                    <div class="simpler-card" id="modalQuizChallengeCard">
+                        <div class="simpler-card-title">Quick Self-Check Challenge</div>
+                        <p id="modalChallengeQuestion" style="margin-bottom: 10px;"></p>
                         <div id="modalChallengeOptions" class="challenge-options-grid"></div>
                         <div id="modalChallengeExplanation" class="challenge-explanation-box" style="display: none;"></div>
                     </div>
@@ -1622,11 +560,11 @@
             </div>
 
             <div class="extract-modal-footer">
-                <button type="button" class="btn btn-secondary" id="modalToggleViewBtn" onclick="toggleModalView()">
-                    <i class="fas fa-wand-magic-sparkles"></i> <span id="modalToggleViewText">Explain Even Simpler 💡</span>
+                <button type="button" class="btn btn-outline" id="modalToggleViewBtn" onclick="toggleModalView()">
+                    <span>Explain Even Simpler</span>
                 </button>
                 <button type="button" class="btn btn-primary" id="modalJumpBtn" onclick="jumpToCurrentTimestamp()">
-                    <i class="fas fa-eye"></i> Jump to Exact Frame in Full Visual Log
+                    Jump to Visual Log
                 </button>
                 <button type="button" class="btn btn-outline" onclick="closeExtractModal()">Close</button>
             </div>
@@ -1637,43 +575,94 @@
 
 {% block scripts %}
 <script>
+const SVG_PLAY = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const SVG_CLOCK = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+const SVG_CHECK = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+const SVG_CIRCLE = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg>';
+const SVG_BOOK = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>';
+const SVG_CODE = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+const SVG_SEARCH = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>';
+const SVG_REFRESH = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>';
+const SVG_VOL = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+const SVG_STOP = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>';
+const SVG_SEND = '<svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+const SVG_CHEVRON = '<svg class="icon icon-sm" style="color: var(--primary); margin-top: 3px; flex-shrink: 0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
+
 let ALL_TOPICS = {{ topics | tojson if topics else '[]' }};
 let currentExtractTimestamp = '';
 
-function switchTab(tab) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-    document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
-    document.getElementById(`tab-${tab}`).classList.add('active');
+function getScrollBehavior() {
+    return (typeof prefersReducedMotion === 'function' && prefersReducedMotion()) ? 'auto' : 'smooth';
 }
 
-function copyText(elementId) {
-    const text = document.getElementById(elementId).innerText;
-    navigator.clipboard.writeText(text).then(() => {
-        showToast('Copied to clipboard!', 'success');
-    }).catch(() => {
-        // Fallback
-        const area = document.createElement('textarea');
-        area.value = text;
-        document.body.appendChild(area);
-        area.select();
-        document.execCommand('copy');
-        document.body.removeChild(area);
-        showToast('Copied to clipboard!', 'success');
+function positionTabIndicator(activeBtn) {
+    const indicator = document.getElementById('tabIndicator');
+    if (!indicator || !activeBtn) return;
+    indicator.style.width = activeBtn.offsetWidth + 'px';
+    indicator.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+}
+
+function switchTab(tab) {
+    const tabBtns = document.querySelectorAll('.tab');
+    tabBtns.forEach(t => {
+        const isTarget = t.getAttribute('data-tab') === tab;
+        t.classList.toggle('active', isTarget);
+        t.setAttribute('aria-selected', isTarget ? 'true' : 'false');
     });
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    const activeBtn = document.querySelector(`.tab[data-tab="${tab}"]`);
+    const activePanel = document.getElementById(`tab-${tab}`);
+    if (activePanel) activePanel.classList.add('active');
+    if (activeBtn) positionTabIndicator(activeBtn);
+}
+
+function copyText(elementId, triggerBtn) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    const text = el.innerText;
+    const showCopiedState = () => {
+        if (triggerBtn) {
+            if (!triggerBtn.dataset.origHtml) {
+                triggerBtn.dataset.origHtml = triggerBtn.innerHTML;
+            }
+            triggerBtn.innerHTML = `${SVG_CHECK} <span>Copied</span>`;
+            clearTimeout(triggerBtn._copyTimer);
+            triggerBtn._copyTimer = setTimeout(() => {
+                triggerBtn.innerHTML = triggerBtn.dataset.origHtml;
+            }, 1500);
+        }
+        showToast('Copied to clipboard', 'success');
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showCopiedState).catch(() => {
+            fallbackCopy(text);
+            showCopiedState();
+        });
+    } else {
+        fallbackCopy(text);
+        showCopiedState();
+    }
+}
+
+function fallbackCopy(text) {
+    const area = document.createElement('textarea');
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    document.body.removeChild(area);
 }
 
 function escapeHtml(str) {
     if (!str) return '';
-    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function formatInline(str) {
     if (!str) return '';
     let s = escapeHtml(str);
-    // Bold: **text**
     s = s.replace(/\*\*(.*?)\*\*/g, '<strong class="highlight-text">$1</strong>');
-    // Code: `code`
     s = s.replace(/`([^`]+)`/g, '<code class="code-pill">$1</code>');
     return s;
 }
@@ -1697,28 +686,13 @@ function formatEducationalSummary(rawText) {
             continue;
         }
 
-        // Section Headers (### Heading or ## Heading)
         if (line.startsWith('###') || line.startsWith('##')) {
             if (inList) { html += '</ul>'; inList = false; }
             const title = line.replace(/^#{2,3}\s*/, '');
-            let icon = 'fa-bookmark';
-            const lower = title.toLowerCase();
-            if (lower.includes('overview') || lower.includes('introduction')) icon = 'fa-graduation-cap';
-            else if (lower.includes('variable') || lower.includes('typing') || lower.includes('primitive')) icon = 'fa-database';
-            else if (lower.includes('string')) icon = 'fa-font';
-            else if (lower.includes('loop') || lower.includes('iteration') || lower.includes('control')) icon = 'fa-rotate';
-            else if (lower.includes('function') || lower.includes('modular')) icon = 'fa-code';
-            else if (lower.includes('memory') || lower.includes('file') || lower.includes('i/o')) icon = 'fa-hard-drive';
-            else if (lower.includes('object') || lower.includes('oop') || lower.includes('class')) icon = 'fa-cubes';
-            else if (lower.includes('automation') || lower.includes('comprehension')) icon = 'fa-robot';
-            else if (lower.includes('takeaway') || lower.includes('practice') || lower.includes('summary')) icon = 'fa-award';
-            else if (title.match(/^\d+\./)) icon = 'fa-layer-group';
-
-            html += `<h3 class="summary-section-title"><i class="fas ${icon}"></i> ${escapeHtml(title)}</h3>`;
+            html += `<h3 class="summary-section-title">${escapeHtml(title)}</h3>`;
             continue;
         }
 
-        // Bullet items (e.g. - **fn()** (Category): Description)
         const bulletMatch = line.match(/^[-*•]\s*(.*)/);
         if (bulletMatch) {
             if (!inList) {
@@ -1726,8 +700,6 @@ function formatEducationalSummary(rawText) {
                 inList = true;
             }
             const content = bulletMatch[1];
-
-            // Match structured concept format: **fn()** (category): description
             const conceptMatch = content.match(/^(?:\*\*(.*?)\*\*|(.*?))\s*\((.*?)\)\s*:\s*(.*)/);
             if (conceptMatch) {
                 const fnName = conceptMatch[1] || conceptMatch[2];
@@ -1746,7 +718,6 @@ function formatEducationalSummary(rawText) {
             continue;
         }
 
-        // Regular Paragraph
         if (inList) {
             html += '</ul>';
             inList = false;
@@ -1767,6 +738,157 @@ function renderSummaryContent(text) {
     el.innerHTML = formatEducationalSummary(text);
 }
 
+function formatMMSS(seconds) {
+    if (seconds === null || seconds === undefined || isNaN(seconds)) return '';
+    const total = Math.max(0, Math.floor(Number(seconds)));
+    const mins = Math.floor(total / 60);
+    const secs = total % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function highlightSegmentAtTime(currentSec) {
+    const timeChip = document.getElementById('floatingTimeChip');
+    const chapterLabel = document.getElementById('floatingChapterLabel');
+    if (timeChip && !isNaN(currentSec)) {
+        timeChip.textContent = formatMMSS(currentSec);
+    }
+    const items = document.querySelectorAll('#segmentsList .segment-item');
+    let activeEl = null;
+    items.forEach(item => {
+        const start = parseFloat(item.getAttribute('data-start'));
+        const end = parseFloat(item.getAttribute('data-end'));
+        const isCurrent = !isNaN(start) && !isNaN(end) && currentSec >= start && currentSec < end;
+        item.classList.toggle('active-segment', isCurrent);
+        if (isCurrent) activeEl = item;
+    });
+    if (chapterLabel && ALL_TOPICS && ALL_TOPICS.length) {
+        let activeTopic = ALL_TOPICS[0];
+        ALL_TOPICS.forEach(t => {
+            if (t.timestamp_sec !== null && t.timestamp_sec !== undefined && Number(t.timestamp_sec) <= currentSec + 0.5) {
+                activeTopic = t;
+            }
+        });
+        if (activeTopic && activeTopic.title) {
+            chapterLabel.textContent = activeTopic.title;
+        }
+    }
+    return activeEl;
+}
+
+let lastPlaybackSec = 0;
+
+function togglePlayPause() {
+    const video = document.getElementById('lectureVideo');
+    const playBtn = document.getElementById('floatingPlayBtn');
+    if (video) {
+        if (video.paused) {
+            const p = video.play();
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+            if (playBtn) playBtn.innerHTML = `${SVG_STOP} <span>Pause</span>`;
+        } else {
+            video.pause();
+            if (playBtn) playBtn.innerHTML = `${SVG_PLAY} <span>Play</span>`;
+        }
+        return;
+    }
+    if (YOUTUBE_ID && ytPlayer && ytReady && typeof ytPlayer.getPlayerState === 'function') {
+        if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) {
+            ytPlayer.pauseVideo();
+            if (playBtn) playBtn.innerHTML = `${SVG_PLAY} <span>Play</span>`;
+        } else {
+            ytPlayer.playVideo();
+            if (playBtn) playBtn.innerHTML = `${SVG_STOP} <span>Pause</span>`;
+        }
+        return;
+    }
+    showToast('Select any chapter or segment timestamp to inspect playback positions', 'info');
+}
+
+function nudgeVideo(deltaSec) {
+    const video = document.getElementById('lectureVideo');
+    let target = Math.max(0, lastPlaybackSec + deltaSec);
+    if (video) {
+        target = Math.max(0, (video.currentTime || 0) + deltaSec);
+    } else if (YOUTUBE_ID && ytPlayer && ytReady && typeof ytPlayer.getCurrentTime === 'function') {
+        target = Math.max(0, ytPlayer.getCurrentTime() + deltaSec);
+    }
+    seekVideo(target);
+}
+
+const YOUTUBE_ID = {{ (youtube_id | tojson) if youtube_id else 'null' }};
+let ytPlayer = null;
+let ytReady = false;
+let pendingYtSeek = null;
+let ytPollTimer = null;
+
+function onYouTubeIframeAPIReady() {
+    if (!YOUTUBE_ID || typeof YT === 'undefined' || !document.getElementById('ytPlayerFrame')) return;
+    ytPlayer = new YT.Player('ytPlayerFrame', {
+        events: {
+            onReady: function() {
+                ytReady = true;
+                if (pendingYtSeek !== null) {
+                    ytPlayer.seekTo(pendingYtSeek, true);
+                    ytPlayer.playVideo();
+                    pendingYtSeek = null;
+                }
+            },
+            onStateChange: function(event) {
+                if (event.data === YT.PlayerState.PLAYING) {
+                    if (ytPollTimer) clearInterval(ytPollTimer);
+                    ytPollTimer = setInterval(() => {
+                        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function') {
+                            highlightSegmentAtTime(ytPlayer.getCurrentTime());
+                        }
+                    }, 500);
+                } else if (ytPollTimer) {
+                    clearInterval(ytPollTimer);
+                    ytPollTimer = null;
+                }
+            }
+        }
+    });
+}
+
+function seekVideo(seconds) {
+    if (seconds === null || seconds === undefined || isNaN(seconds)) return;
+    const video = document.getElementById('lectureVideo');
+    const sec = Math.max(0, Number(seconds));
+    lastPlaybackSec = sec;
+    highlightSegmentAtTime(sec);
+
+    if (YOUTUBE_ID) {
+        const card = document.getElementById('videoPlayerCard');
+        if (card) card.scrollIntoView({ behavior: getScrollBehavior(), block: 'nearest' });
+        if (ytPlayer && ytReady && typeof ytPlayer.seekTo === 'function') {
+            ytPlayer.seekTo(sec, true);
+            ytPlayer.playVideo();
+        } else {
+            pendingYtSeek = sec;
+        }
+        return;
+    }
+
+    if (!video) {
+        showToast(`Timestamp ${formatMMSS(sec)} selected (offline preview)`, 'info');
+        return;
+    }
+
+    const doSeek = () => {
+        video.currentTime = sec;
+        const p = video.play();
+        if (p && typeof p.catch === 'function') p.catch(() => {});
+        video.scrollIntoView({ behavior: getScrollBehavior(), block: 'nearest' });
+    };
+
+    if (video.readyState >= 1) {
+        doSeek();
+    } else {
+        video.addEventListener('loadedmetadata', doSeek, { once: true });
+        video.load();
+    }
+}
+
 function renderKeyPoints(points) {
     const list = document.getElementById('keyPointsList');
     if (!list) return;
@@ -1776,10 +898,17 @@ function renderKeyPoints(points) {
         return;
     }
     points.forEach((point, i) => {
+        const isObj = point && typeof point === 'object';
+        const text = isObj ? (point.text || '') : String(point);
+        const ts = isObj ? point.timestamp_sec : null;
+        const tsHtml = (ts !== null && ts !== undefined && !isNaN(ts))
+            ? `<button type="button" class="timestamp-jump-link" onclick="seekVideo(${Number(ts)})" title="Jump video to ${formatMMSS(ts)}">${SVG_PLAY} ${formatMMSS(ts)}</button>`
+            : '';
         list.innerHTML += `
             <li class="key-point-item">
                 <span class="key-point-bullet">${i + 1}</span>
-                <span>${formatInline(point)}</span>
+                <span class="key-point-text">${formatInline(text)}</span>
+                ${tsHtml}
             </li>`;
     });
 }
@@ -1801,16 +930,12 @@ function formatTranscriptLog() {
         const content = match[2].trim();
         const cleanTs = ts.replace(/[^a-zA-Z0-9]/g, '-');
         html += `
-            <div class="transcript-scene-card" data-timestamp="${ts}" id="scene-${cleanTs}" style="margin-bottom: 16px; border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; background: var(--bg-card); transition: all 0.3s ease;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--border);">
-                    <span style="font-family: monospace; font-weight: 700; color: #10b981; background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); padding: 3px 10px; border-radius: 6px; font-size: 0.88rem;">
-                        <i class="fas fa-clock"></i> ${ts}
-                    </span>
-                    <span style="font-size: 0.82rem; color: var(--text-muted); font-weight: 500;">
-                        <i class="fas fa-camera"></i> Extracted Frame Demonstration
-                    </span>
+            <div class="transcript-scene-card" data-timestamp="${ts}" id="scene-${cleanTs}" style="margin-bottom: var(--space-3); border: 1px solid var(--border); border-radius: var(--radius); padding: var(--space-4); background-color: var(--surface);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2); padding-bottom: var(--space-2); border-bottom: 1px solid var(--border);">
+                    <span class="topic-timestamp-badge">${SVG_CLOCK} ${ts}</span>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">Extracted Frame</span>
                 </div>
-                <pre style="margin: 0; font-family: 'Consolas', 'Monaco', monospace; font-size: 0.92rem; white-space: pre-wrap; line-height: 1.6; color: var(--text); background: var(--bg-secondary); padding: 12px; border-radius: 6px;">${escapeHtml(content)}</pre>
+                <pre style="margin: 0; font-family: var(--font-mono); font-size: 0.88rem; white-space: pre-wrap; line-height: 1.55; color: var(--text); background-color: var(--surface-alt); padding: var(--space-3); border-radius: var(--radius);">${escapeHtml(content)}</pre>
             </div>
         `;
     }
@@ -1835,26 +960,22 @@ function switchModalView(mode) {
         if (simplerContainer) {
             simplerContainer.style.display = 'flex';
             simplerContainer.style.flexDirection = 'column';
-            simplerContainer.style.gap = '14px';
+            simplerContainer.style.gap = 'var(--space-3)';
         }
         if (tabExtract) tabExtract.classList.remove('active');
         if (tabSimpler) tabSimpler.classList.add('active');
-        if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-code"></i> <span>View Exact Video Extract &amp; Code</span>';
+        if (toggleBtn) toggleBtn.innerHTML = '<span>View Exact Video Extract &amp; Code</span>';
     } else {
         if (extractContainer) extractContainer.style.display = 'block';
         if (simplerContainer) simplerContainer.style.display = 'none';
         if (tabExtract) tabExtract.classList.add('active');
         if (tabSimpler) tabSimpler.classList.remove('active');
-        if (toggleBtn) toggleBtn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> <span>Explain Even Simpler 💡</span>';
+        if (toggleBtn) toggleBtn.innerHTML = '<span>Explain Even Simpler</span>';
     }
 }
 
 function toggleModalView() {
-    if (currentModalView === 'extract') {
-        switchModalView('simpler');
-    } else {
-        switchModalView('extract');
-    }
+    switchModalView(currentModalView === 'extract' ? 'simpler' : 'extract');
 }
 
 let currentTopicIndex = 0;
@@ -1868,10 +989,10 @@ function showTopicExtractModal(idx, viewMode = 'extract') {
     currentExtractTimestamp = topic.timestamp || '';
 
     const catBadge = document.getElementById('modalCategoryBadge');
-    if (catBadge) catBadge.innerHTML = '<i class="fas fa-video"></i> ' + escapeHtml(topic.category || 'Topic Extract');
+    if (catBadge) catBadge.textContent = topic.category || 'Topic Extract';
 
     const titleEl = document.getElementById('modalTopicTitle');
-    if (titleEl) titleEl.innerHTML = '<i class="fas fa-laptop-code"></i> ' + escapeHtml(topic.title);
+    if (titleEl) titleEl.textContent = topic.title || 'Topic';
 
     const tsEl = document.getElementById('modalTimestamp');
     if (tsEl) tsEl.innerText = topic.timestamp || 'Throughout Video';
@@ -1885,11 +1006,8 @@ function showTopicExtractModal(idx, viewMode = 'extract') {
         document.getElementById('modalCodeSnippet').innerText = codeSnippet;
         codeSection.style.display = 'block';
 
-        // Setup Interactive Code Runner
         const editor = document.getElementById('modalCodeEditor');
-        if (editor) {
-            editor.value = currentTopicCode;
-        }
+        if (editor) editor.value = currentTopicCode;
         const term = document.getElementById('modalTerminalOutput');
         if (term) term.style.display = 'none';
         const stdoutText = document.getElementById('terminalStdoutText');
@@ -1907,16 +1025,15 @@ function showTopicExtractModal(idx, viewMode = 'extract') {
         rawSection.style.display = 'none';
     }
 
-    // Populate Simpler Explanation Tab Content
     const simplerEl = document.getElementById('modalSimplerExplanation');
     if (simplerEl) {
-        const simpText = topic.simpler_explanation || topic.description || 'This concept is fundamental to programming in Python.';
+        const simpText = topic.simpler_explanation || topic.description || 'Core concept from this lecture.';
         simplerEl.innerHTML = formatInline(simpText);
     }
 
     const analogyEl = document.getElementById('modalSimpleAnalogy');
     if (analogyEl) {
-        const analogyText = topic.simple_analogy || 'Think of this concept like a real-world tool that performs a specific repeatable job whenever you need it.';
+        const analogyText = topic.simple_analogy || 'Think of this concept as a reusable pattern that solves a recurring task.';
         analogyEl.innerHTML = formatInline(analogyText);
     }
 
@@ -1924,8 +1041,8 @@ function showTopicExtractModal(idx, viewMode = 'extract') {
     if (lineByLineEl) {
         if (Array.isArray(topic.line_by_line) && topic.line_by_line.length > 0) {
             lineByLineEl.innerHTML = topic.line_by_line.map(line => `
-                <div style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 8px;">
-                    <i class="fas fa-circle-chevron-right" style="color: #2563eb; font-size: 0.9rem; margin-top: 5px; flex-shrink: 0;"></i>
+                <div style="display: flex; gap: 8px; align-items: flex-start; margin-bottom: 8px;">
+                    ${SVG_CHEVRON}
                     <div style="flex: 1;">${formatInline(line)}</div>
                 </div>
             `).join('');
@@ -1933,23 +1050,22 @@ function showTopicExtractModal(idx, viewMode = 'extract') {
             lineByLineEl.innerHTML = formatInline(topic.line_by_line);
         } else if (codeSnippet) {
             lineByLineEl.innerHTML = `
-                <div style="display: flex; gap: 10px; align-items: flex-start;">
-                    <i class="fas fa-circle-chevron-right" style="color: #2563eb; font-size: 0.9rem; margin-top: 5px; flex-shrink: 0;"></i>
-                    <div>The code demonstrated above executes step-by-step from top to bottom, implementing the core functionality shown on screen in the video.</div>
+                <div style="display: flex; gap: 8px; align-items: flex-start;">
+                    ${SVG_CHEVRON}
+                    <div>The example runs step by step from top to bottom as presented in the lecture.</div>
                 </div>`;
         } else {
-            lineByLineEl.innerHTML = `<em>Line-by-line explanation is ready for this topic demonstration.</em>`;
+            lineByLineEl.innerHTML = '<em>Line-by-line notes are available for code examples.</em>';
         }
     }
 
-    // Populate Quick Self-Check Challenge
     const challengeCard = document.getElementById('modalQuizChallengeCard');
     const qEl = document.getElementById('modalChallengeQuestion');
     const optGrid = document.getElementById('modalChallengeOptions');
     const expBox = document.getElementById('modalChallengeExplanation');
 
     if (topic.quiz_challenge && challengeCard && qEl && optGrid) {
-        challengeCard.style.display = 'flex';
+        challengeCard.style.display = 'block';
         qEl.innerHTML = formatInline(topic.quiz_challenge.question || '');
         if (expBox) {
             expBox.style.display = 'none';
@@ -1959,12 +1075,12 @@ function showTopicExtractModal(idx, viewMode = 'extract') {
         const opts = topic.quiz_challenge.options || [];
         const correctIdx = topic.quiz_challenge.correct_idx !== undefined ? topic.quiz_challenge.correct_idx : 0;
         const explanation = topic.quiz_challenge.explanation || '';
-        
+
         opts.forEach((optText, optIdx) => {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'challenge-option-btn';
-            btn.innerHTML = `<span class="opt-letter">${String.fromCharCode(65 + optIdx)}</span> <span>${escapeHtml(optText)}</span>`;
+            btn.innerHTML = `<strong>${String.fromCharCode(65 + optIdx)}.</strong> <span>${escapeHtml(optText)}</span>`;
             btn.onclick = () => selectChallengeOption(optIdx, correctIdx, explanation);
             optGrid.appendChild(btn);
         });
@@ -1976,15 +1092,13 @@ function showTopicExtractModal(idx, viewMode = 'extract') {
     if (jumpBtn) {
         if (topic.timestamp) {
             jumpBtn.style.display = 'inline-flex';
-            jumpBtn.innerHTML = `<i class="fas fa-eye"></i> Jump to Exact Frame in Visual Log (${topic.timestamp})`;
+            jumpBtn.textContent = `Jump to Transcript (${topic.timestamp})`;
         } else {
             jumpBtn.style.display = 'none';
         }
     }
 
-    // Switch to requested view mode ('extract' or 'simpler')
     switchModalView(viewMode);
-
     document.getElementById('extractModalBackdrop').classList.add('active');
 }
 
@@ -1998,68 +1112,55 @@ function executeCurrentCode() {
 
     const code = editor.value;
     term.style.display = 'block';
-    stdoutText.innerHTML = '<span style="color: #94a3b8;"><i class="fas fa-spinner fa-spin"></i> Executing code in Python sandbox...</span>';
+    stdoutText.textContent = 'Executing code in Python sandbox...';
     if (badge) {
         badge.innerText = 'Running...';
         badge.className = 'terminal-badge';
     }
     if (runBtn) {
         runBtn.disabled = true;
-        runBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Running...';
+        runBtn.textContent = 'Running...';
     }
 
     fetch('/api/run_code', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        },
         body: JSON.stringify({ code: code })
     })
     .then(r => r.json())
     .then(data => {
-        let output = '';
-        if (data.stdout) {
-            output += escapeHtml(data.stdout);
-        }
-        if (data.stderr) {
-            output += (output ? '\n' : '') + `<span style="color: #f87171;">${escapeHtml(data.stderr)}</span>`;
-        }
-        if (!data.stdout && !data.stderr) {
-            output = '<span style="color: #94a3b8; font-style: italic;">(Code executed successfully with no console output)</span>';
-        }
-        stdoutText.innerHTML = output;
-
-        if (badge) {
-            if (data.status === 'success') {
-                badge.innerText = `Exit: ${data.exit_code || 0}`;
-                badge.className = 'terminal-badge badge-success';
-            } else if (data.status === 'blocked') {
-                badge.innerText = 'Security Block';
-                badge.className = 'terminal-badge badge-danger';
-            } else {
-                badge.innerText = `Exit: ${data.exit_code !== undefined ? data.exit_code : 1}`;
-                badge.className = 'terminal-badge badge-danger';
+        if (data.success) {
+            stdoutText.textContent = data.output;
+            if (badge) {
+                badge.innerText = 'Success';
+                badge.className = 'terminal-badge';
+            }
+        } else {
+            stdoutText.textContent = data.output || data.error || 'Execution error';
+            if (badge) {
+                badge.innerText = 'Error';
+                badge.className = 'terminal-badge';
             }
         }
     })
-    .catch(err => {
-        stdoutText.innerHTML = `<span style="color: #f87171;">Execution error: ${escapeHtml(err.message || 'Network request failed')}</span>`;
-        if (badge) {
-            badge.innerText = 'Error';
-            badge.className = 'terminal-badge badge-danger';
-        }
+    .catch(() => {
+        stdoutText.textContent = 'Connection error: could not reach code runner.';
+        if (badge) badge.innerText = 'Error';
     })
     .finally(() => {
         if (runBtn) {
             runBtn.disabled = false;
-            runBtn.innerHTML = '<i class="fas fa-play"></i> Run Code ⚡';
+            runBtn.textContent = 'Run Code';
         }
     });
 }
 
 function resetRunnerCode() {
     const editor = document.getElementById('modalCodeEditor');
-    if (editor) {
-        editor.value = currentTopicCode;
-    }
+    if (editor) editor.value = currentTopicCode;
     const term = document.getElementById('modalTerminalOutput');
     if (term) term.style.display = 'none';
     showToast('Code reset to original sample', 'info');
@@ -2073,27 +1174,22 @@ function selectChallengeOption(selectedIdx, correctIdx, explanation) {
     const buttons = optGrid.querySelectorAll('.challenge-option-btn');
     buttons.forEach((btn, idx) => {
         btn.disabled = true;
-        if (idx === correctIdx) {
-            btn.classList.add('correct');
-        }
-        if (idx === selectedIdx && idx !== correctIdx) {
-            btn.classList.add('incorrect');
-        }
+        if (idx === correctIdx) btn.classList.add('correct');
+        if (idx === selectedIdx && idx !== correctIdx) btn.classList.add('incorrect');
     });
 
     if (expBox) {
         const isCorrect = selectedIdx === correctIdx;
         expBox.style.display = 'block';
         expBox.innerHTML = `
-            <div style="font-weight: 700; color: ${isCorrect ? '#059669' : '#dc2626'}; margin-bottom: 4px;">
-                <i class="fas ${isCorrect ? 'fa-check-circle' : 'fa-circle-xmark'}"></i> ${isCorrect ? 'Spot on! Correct answer.' : 'Not quite right.'}
+            <div style="font-weight: 700; color: ${isCorrect ? 'var(--success)' : 'var(--danger)'}; margin-bottom: 4px;">
+                ${isCorrect ? 'Correct answer.' : 'Not quite right.'}
             </div>
             <div>${formatInline(explanation)}</div>
         `;
     }
 }
 
-// Course Mastery Tracker Functions
 const MASTERY_STORAGE_KEY = `topic_mastery_{{ video.id }}`;
 
 function getMasteryData() {
@@ -2114,12 +1210,9 @@ function saveMasteryData(data) {
 function loadTopicMastery() {
     const data = getMasteryData();
     if (!ALL_TOPICS) return;
-
     ALL_TOPICS.forEach((_, idx) => {
-        const status = data[idx] || 'not-started';
-        renderMasteryPill(idx, status);
+        renderMasteryPill(idx, data[idx] || 'not-started');
     });
-
     updateMasteryProgressBar();
 }
 
@@ -2130,13 +1223,12 @@ function renderMasteryPill(idx, status) {
     pill.className = 'status-indicator';
     if (status === 'mastered') {
         pill.classList.add('status-mastered');
-        pill.innerHTML = '<i class="fas fa-circle-check"></i> Mastered';
+        pill.innerHTML = `${SVG_CHECK} Mastered`;
     } else if (status === 'studying') {
         pill.classList.add('status-in-progress');
-        pill.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Studying';
+        pill.innerHTML = `${SVG_BOOK} Studying`;
     } else {
-        pill.classList.add('status-not-started');
-        pill.innerHTML = '<i class="far fa-circle"></i> Not Started';
+        pill.innerHTML = `${SVG_CIRCLE} Not Started`;
     }
 }
 
@@ -2153,41 +1245,36 @@ function toggleTopicStatus(idx) {
     renderMasteryPill(idx, nextStatus);
     updateMasteryProgressBar();
 
-    const topicTitle = ALL_TOPICS[idx] ? ALL_TOPICS[idx].title : `Topic #${idx+1}`;
+    const topicTitle = ALL_TOPICS[idx] ? ALL_TOPICS[idx].title : `Topic ${idx + 1}`;
     if (nextStatus === 'mastered') {
-        showToast(`🎉 Mastered: ${topicTitle}!`, 'success');
+        showToast(`Mastered: ${topicTitle}`, 'success');
     } else if (nextStatus === 'studying') {
-        showToast(`📖 Marked as Studying: ${topicTitle}`, 'info');
+        showToast(`Studying: ${topicTitle}`, 'info');
     } else {
-        showToast(`Reset status for: ${topicTitle}`, 'info');
+        showToast(`Reset status: ${topicTitle}`, 'info');
     }
 }
 
 function updateMasteryProgressBar() {
-    if (!ALL_TOPICS || !ALL_TOPICS.length) return;
+    const statsEl = document.getElementById('masteryProgressStats');
+    const barFill = document.getElementById('masteryProgressBarFill');
+    if (!ALL_TOPICS || !ALL_TOPICS.length) {
+        if (statsEl) statsEl.innerText = '0 / 0 Mastered (0%)';
+        if (barFill) barFill.style.width = '0%';
+        return;
+    }
     const data = getMasteryData();
     let masteredCount = 0;
-    let studyingCount = 0;
-
     ALL_TOPICS.forEach((_, idx) => {
-        const s = data[idx];
-        if (s === 'mastered') masteredCount++;
-        else if (s === 'studying') studyingCount++;
+        if (data[idx] === 'mastered') masteredCount++;
     });
 
     const total = ALL_TOPICS.length;
-    const percent = Math.min(100, Math.round(((masteredCount * 1.0 + studyingCount * 0.5) / total) * 100));
-
-    const percentText = document.getElementById('masteryPercentText');
-    const barFill = document.getElementById('masteryBarFill');
-    const statsText = document.getElementById('masteryStatsText');
-
-    if (percentText) percentText.innerText = `${percent}%`;
+    const percent = Math.min(100, Math.round((masteredCount / total) * 100));
+    if (statsEl) statsEl.innerText = `${masteredCount} / ${total} Mastered (${percent}%)`;
     if (barFill) barFill.style.width = `${percent}%`;
-    if (statsText) statsText.innerText = `${masteredCount} Mastered · ${studyingCount} Studying · ${total} Total`;
 }
 
-// Speech Synthesis (TTS) Handlers
 let currentUtterance = null;
 let currentTtsSource = null;
 
@@ -2197,12 +1284,12 @@ function stopAllSpeech() {
     }
     const summaryBtn = document.getElementById('summaryTtsBtn');
     if (summaryBtn) {
-        summaryBtn.innerHTML = '<i class="fas fa-volume-high"></i> <span>Listen 🔊</span>';
+        summaryBtn.innerHTML = `${SVG_VOL} <span>Listen</span>`;
         summaryBtn.classList.remove('active');
     }
     const simplerBtn = document.getElementById('simplerTtsBtn');
     if (simplerBtn) {
-        simplerBtn.innerHTML = '<i class="fas fa-volume-high"></i> <span>Listen 🔊</span>';
+        simplerBtn.innerHTML = `${SVG_VOL} <span>Listen</span>`;
         simplerBtn.classList.remove('active');
     }
     currentUtterance = null;
@@ -2229,16 +1316,13 @@ function toggleSummarySpeech() {
 
     const btn = document.getElementById('summaryTtsBtn');
     if (btn) {
-        btn.innerHTML = '<i class="fas fa-stop"></i> <span>Stop ⏹</span>';
+        btn.innerHTML = `${SVG_STOP} <span>Stop</span>`;
         btn.classList.add('active');
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
     utterance.onend = () => stopAllSpeech();
     utterance.onerror = () => stopAllSpeech();
-
     currentUtterance = utterance;
     currentTtsSource = 'summary';
     window.speechSynthesis.speak(utterance);
@@ -2262,58 +1346,40 @@ function toggleSimplerSpeech() {
     let text = '';
     if (simpEl) text += 'In Plain English: ' + (simpEl.innerText || simpEl.textContent) + '. ';
     if (analogyEl) text += 'Real-Life Analogy: ' + (analogyEl.innerText || analogyEl.textContent);
-
     if (!text.trim()) return;
 
     const btn = document.getElementById('simplerTtsBtn');
     if (btn) {
-        btn.innerHTML = '<i class="fas fa-stop"></i> <span>Stop ⏹</span>';
+        btn.innerHTML = `${SVG_STOP} <span>Stop</span>`;
         btn.classList.add('active');
     }
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 1.0;
-    utterance.pitch = 1.0;
     utterance.onend = () => stopAllSpeech();
     utterance.onerror = () => stopAllSpeech();
-
     currentUtterance = utterance;
     currentTtsSource = 'simpler';
     window.speechSynthesis.speak(utterance);
 }
 
-// Live Visual Transcript Filter
 function filterTranscriptLog() {
     const input = document.getElementById('transcriptSearchInput');
     const query = (input ? input.value : '').toLowerCase().trim();
-    const clearBtn = document.getElementById('transcriptSearchClear');
-    if (clearBtn) {
-        clearBtn.style.display = query ? 'block' : 'none';
+
+    const segmentItems = document.querySelectorAll('#segmentsList .segment-item');
+    if (segmentItems.length > 0) {
+        segmentItems.forEach(item => {
+            const text = item.textContent.toLowerCase();
+            item.style.display = (!query || text.includes(query)) ? 'flex' : 'none';
+        });
+        return;
     }
 
     const cards = document.querySelectorAll('#transcriptText .transcript-scene-card');
-    let visibleCount = 0;
     cards.forEach(card => {
         const text = card.textContent.toLowerCase();
-        if (!query || text.includes(query)) {
-            card.style.display = 'block';
-            visibleCount++;
-        } else {
-            card.style.display = 'none';
-        }
+        card.style.display = (!query || text.includes(query)) ? 'block' : 'none';
     });
-
-    const countEl = document.getElementById('transcriptVisibleCount');
-    if (countEl) countEl.innerText = visibleCount;
-}
-
-function clearTranscriptSearch() {
-    const input = document.getElementById('transcriptSearchInput');
-    if (input) {
-        input.value = '';
-        input.focus();
-    }
-    filterTranscriptLog();
 }
 
 function closeExtractModal(event) {
@@ -2324,29 +1390,34 @@ function closeExtractModal(event) {
     if (backdrop) backdrop.classList.remove('active');
 }
 
-function copyModalCode() {
+function copyModalCode(triggerBtn) {
     const el = document.getElementById('modalCodeSnippet');
     if (!el) return;
     const code = el.innerText;
     if (!code) return;
 
-    const copyBtn = document.querySelector('.btn-copy-code');
-    navigator.clipboard.writeText(code).then(() => {
+    const copyBtn = triggerBtn || document.querySelector('.btn-copy-code');
+    const onDone = () => {
         if (copyBtn) {
-            const orig = copyBtn.innerHTML;
-            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-            copyBtn.style.background = '#10b981';
-            copyBtn.style.borderColor = '#10b981';
-            setTimeout(() => {
-                copyBtn.innerHTML = orig;
-                copyBtn.style.background = '';
-                copyBtn.style.borderColor = '';
-            }, 2000);
+            if (!copyBtn.dataset.origText) copyBtn.dataset.origText = copyBtn.textContent;
+            copyBtn.textContent = 'Copied';
+            clearTimeout(copyBtn._copyTimer);
+            copyBtn._copyTimer = setTimeout(() => {
+                copyBtn.textContent = copyBtn.dataset.origText;
+            }, 1500);
         }
-        showToast('Code copied to clipboard!', 'success');
-    }).catch(() => {
-        showToast('Code copied!', 'success');
-    });
+        showToast('Code copied to clipboard', 'success');
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(onDone).catch(() => {
+            fallbackCopy(code);
+            onDone();
+        });
+    } else {
+        fallbackCopy(code);
+        onDone();
+    }
 }
 
 function jumpToCurrentTimestamp() {
@@ -2380,18 +1451,14 @@ function jumpToVisualLog(ts) {
         }
 
         if (target) {
-            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            target.classList.add('pulse-highlight');
-            setTimeout(() => target.classList.remove('pulse-highlight'), 3500);
-            showToast(`Jumped to exact video extract at ${ts}!`, 'success');
+            target.scrollIntoView({ behavior: getScrollBehavior(), block: 'center' });
+            showToast(`Jumped to ${ts}`, 'success');
         } else {
             const el = document.getElementById('transcriptText');
-            if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-            showToast(`Showing video log for ${ts}`, 'info');
+            if (el) el.scrollIntoView({ behavior: getScrollBehavior(), block: 'start' });
+            showToast(`Showing log near ${ts}`, 'info');
         }
-    }, 150);
+    }, 120);
 }
 
 function getGfgSearchQuery(topicTitle) {
@@ -2405,28 +1472,23 @@ function getGfgSearchQuery(topicTitle) {
 function openGeeksForGeeks(topicTitle) {
     const query = getGfgSearchQuery(topicTitle);
     const searchUrl = `https://www.geeksforgeeks.org/search/?q=${encodeURIComponent(query)}`;
-    
-    // Copy topic search query to clipboard
     if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(query).then(() => {
-            showToast(`Opening official GeeksforGeeks! Please search for "${topicTitle}" on their website. (Copied to clipboard)`, 'info');
-        }).catch(() => {
-            showToast(`Opening official GeeksforGeeks! Please search for "${topicTitle}" on their website.`, 'info');
-        });
-    } else {
-        showToast(`Opening official GeeksforGeeks! Please search for "${topicTitle}" on their website.`, 'info');
+        navigator.clipboard.writeText(query).catch(() => {});
     }
-
-    // Open official GeeksforGeeks website in a new tab
+    showToast(`Opening GeeksforGeeks search for "${topicTitle}"`, 'info');
     window.open(searchUrl, '_blank', 'noopener,noreferrer');
 }
 
 function regenerateSummary() {
     const btn = document.getElementById('regenerateBtn');
+    if (!btn) return;
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Regenerating...';
+    btn.textContent = 'Regenerating...';
 
-    fetch(`/api/regenerate/{{ video.id }}`, { method: 'POST' })
+    fetch(`/api/regenerate/{{ video.id }}`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrfToken() }
+    })
         .then(r => r.json())
         .then(data => {
             if (data.error) {
@@ -2434,15 +1496,144 @@ function regenerateSummary() {
             } else {
                 renderSummaryContent(data.summary);
                 renderKeyPoints(data.key_points);
-                showToast('Summary regenerated!', 'success');
+                showToast('Summary regenerated', 'success');
             }
         })
         .catch(() => {
-            showToast('Failed to regenerate. Please try again.', 'error');
+            showToast('Failed to regenerate summary.', 'error');
         })
         .finally(() => {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-sync-alt"></i> Regenerate';
+            btn.innerHTML = `${SVG_REFRESH} <span>Regenerate</span>`;
+        });
+}
+
+function toggleTopicDesc(btn, descId) {
+    const descEl = document.getElementById(descId);
+    if (!descEl) return;
+    const isClamped = descEl.classList.toggle('clamped');
+    btn.textContent = isClamped ? 'Show more' : 'Show less';
+    btn.setAttribute('aria-expanded', String(!isClamped));
+}
+
+function renderTopicsGrid(topicsList) {
+    ALL_TOPICS = topicsList || [];
+    const grid = document.getElementById('topicsGrid');
+    const badge = document.getElementById('tabTopicsBadge');
+    const countEl = document.getElementById('visibleTopicCount');
+    if (badge) badge.textContent = ALL_TOPICS.length;
+    if (countEl) countEl.textContent = ALL_TOPICS.length;
+    if (!grid) return;
+
+    grid.innerHTML = '';
+    if (!ALL_TOPICS.length) {
+        grid.innerHTML = '<p id="topicsEmptyNote">No teaching topics extracted yet.</p>';
+        return;
+    }
+
+    ALL_TOPICS.forEach((topic, i) => {
+        const escapedTitle = escapeHtml(topic.title).replace(/'/g, "\\'");
+        const cardCat = escapeHtml(topic.category || '').toLowerCase();
+        const keyTerms = Array.isArray(topic.key_terms) ? topic.key_terms.slice(0, 4) : [];
+        const cardSearch = escapeHtml(((topic.title || '') + ' ' + (topic.description || '') + ' ' + (topic.category || '') + ' ' + keyTerms.join(' ')).toLowerCase());
+        const imp = ((topic.importance || 'core') + '').toLowerCase() === 'supporting' ? 'supporting' : 'core';
+        const rawDesc = String(topic.description || '');
+        const isLongDesc = rawDesc.length > 140;
+        const termsHtml = keyTerms.length
+            ? `<div class="topic-key-terms" aria-label="Key terms">${keyTerms.map(k => `<span class="key-term-chip">${escapeHtml(k)}</span>`).join('')}</div>`
+            : '';
+        const expandHtml = isLongDesc
+            ? `<button type="button" class="topic-expand-btn" aria-expanded="false" onclick="event.stopPropagation(); toggleTopicDesc(this, 'topicDesc-${i}')">Show more</button>`
+            : '';
+
+        grid.innerHTML += `
+            <div class="topic-card" data-category="${cardCat}" data-search="${cardSearch}" onclick="showTopicExtractModal(${i}, 'extract')">
+                <div>
+                    <div class="topic-header-row">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="topic-number">${i + 1}</div>
+                            <span class="topic-importance-badge importance-${imp}">${imp}</span>
+                            <div class="topic-mastery-status" onclick="event.stopPropagation(); toggleTopicStatus(${i});" title="Click to cycle status: Not Started -> Studying -> Mastered">
+                                <span class="status-indicator" id="topicStatusPill-${i}">${SVG_CIRCLE} Not Started</span>
+                            </div>
+                        </div>
+                        <div class="topic-badges-group">
+                            ${topic.category ? `<span class="topic-cat-badge">${escapeHtml(topic.category)}</span>` : ''}
+                            ${(topic.timestamp_sec !== null && topic.timestamp_sec !== undefined) ? `<button type="button" class="topic-timestamp-badge timestamp-jump-link" onclick="event.stopPropagation(); seekVideo(${Number(topic.timestamp_sec)})" title="Jump video to ${formatMMSS(topic.timestamp_sec)}">${SVG_PLAY} ${formatMMSS(topic.timestamp_sec)}</button>` : (topic.timestamp ? `<span class="topic-timestamp-badge" title="Video timestamp">${SVG_CLOCK} ${escapeHtml(topic.timestamp)}</span>` : '')}
+                        </div>
+                    </div>
+                    <h3 class="topic-title">${escapeHtml(topic.title)}</h3>
+                    <p class="topic-desc ${isLongDesc ? 'clamped' : ''}" id="topicDesc-${i}">${formatInline(rawDesc)}</p>
+                    ${expandHtml}
+                    ${termsHtml}
+                    <div class="topic-extract-banner">
+                        <button type="button" class="banner-main-btn" onclick="event.stopPropagation(); showTopicExtractModal(${i}, 'extract')">
+                            ${SVG_CODE}
+                            <span>Exact Video Extract</span>
+                        </button>
+                        <button type="button" class="btn-explain-simpler" onclick="event.stopPropagation(); showTopicExtractModal(${i}, 'simpler')">
+                            <span>Explain Simpler</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="topic-actions" onclick="event.stopPropagation();">
+                    <button type="button" class="btn btn-gfg" onclick="openGeeksForGeeks('${escapedTitle}')">
+                        ${SVG_SEARCH} Search on GeeksforGeeks
+                    </button>
+                    <span class="topic-search-tip">Open topic tutorials on GeeksforGeeks</span>
+                </div>
+            </div>`;
+    });
+    const chaptersList = document.getElementById('chaptersList');
+    const chaptersBadge = document.getElementById('chaptersCountBadge');
+    if (chaptersBadge) chaptersBadge.textContent = ALL_TOPICS.length;
+    if (chaptersList) {
+        if (!ALL_TOPICS.length) {
+            chaptersList.innerHTML = '<p style="font-size: 0.86rem; color: var(--text-muted); margin: 0;">Chapters appear once topics are ready.</p>';
+        } else {
+            chaptersList.innerHTML = ALL_TOPICS.map((topic, i) => {
+                const tsLabel = topic.timestamp || ((topic.timestamp_sec !== null && topic.timestamp_sec !== undefined) ? formatMMSS(topic.timestamp_sec) : '00:00');
+                const tsVal = (topic.timestamp_sec !== null && topic.timestamp_sec !== undefined) ? Number(topic.timestamp_sec) : 0;
+                return `<button type="button" class="chapter-row" onclick="seekVideo(${tsVal})">
+                    <span class="chapter-row-title">${i + 1}. ${escapeHtml(topic.title)}</span>
+                    <span class="sample-chip">${escapeHtml(tsLabel)}</span>
+                </button>`;
+            }).join('');
+        }
+    }
+    initCategoryFilters();
+    filterTopics();
+    loadTopicMastery();
+}
+
+function regenerateTopics() {
+    const btn = document.getElementById('regenerateTopicsBtn');
+    if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Filtering...';
+    }
+    fetch(`/api/video/{{ video.id }}/regenerate-topics`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrfToken() }
+    })
+        .then(r => r.json().then(data => ({ ok: r.ok, data })))
+        .then(({ ok, data }) => {
+            if (!ok || data.error) {
+                showToast(data.error || 'Could not regenerate topics.', 'error');
+                return;
+            }
+            if (data.key_points) renderKeyPoints(data.key_points);
+            if (data.topics) renderTopicsGrid(data.topics);
+            showToast('Topics refreshed without intro or outro chatter', 'success');
+        })
+        .catch(() => {
+            showToast('Network error regenerating topics.', 'error');
+        })
+        .finally(() => {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = `${SVG_REFRESH} Regenerate topics`;
+            }
         });
 }
 
@@ -2450,15 +1641,17 @@ function reprocessEntireVideo() {
     const btn = document.getElementById('reanalyzeBtn');
     if (!btn) return;
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Re-analyzing with AI...';
+    btn.textContent = 'Re-analyzing...';
 
-    fetch(`/api/reprocess/{{ video.id }}`, { method: 'POST' })
+    fetch(`/api/reprocess/{{ video.id }}`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrfToken() }
+    })
         .then(r => r.json())
         .then(data => {
             if (data.error) {
                 showToast(data.error, 'error');
             } else {
-                // Update Transcript
                 if (data.transcript) {
                     const transEl = document.getElementById('transcriptText');
                     if (transEl) {
@@ -2466,94 +1659,19 @@ function reprocessEntireVideo() {
                         formatTranscriptLog();
                     }
                 }
-                // Update Summary
-                if (data.summary) {
-                    renderSummaryContent(data.summary);
-                }
-                // Update Key Points
-                if (data.key_points && data.key_points.length) {
-                    renderKeyPoints(data.key_points);
-                }
-                // Update Topics
-                if (data.topics && data.topics.length) {
-                    ALL_TOPICS = data.topics;
-                    const grid = document.getElementById('topicsGrid');
-                    if (grid) {
-                        grid.innerHTML = '';
-                        data.topics.forEach((topic, i) => {
-                            const escapedTitle = escapeHtml(topic.title).replace(/'/g, "\\'");
-                            const cardCat = escapeHtml(topic.category || '').toLowerCase();
-                            const cardSearch = escapeHtml(((topic.title || '') + ' ' + (topic.description || '') + ' ' + (topic.category || '')).toLowerCase());
-                            grid.innerHTML += `
-                                <div class="topic-card" data-category="${cardCat}" data-search="${cardSearch}" onclick="showTopicExtractModal(${i}, 'extract')" title="Click to view exact information extracted from the video for '${escapedTitle}'">
-                                    <div class="topic-card-top">
-                                        <div class="topic-header-row">
-                                            <div style="display: flex; align-items: center; gap: 8px;">
-                                                <div class="topic-number">${i + 1}</div>
-                                                <div class="topic-mastery-status" onclick="event.stopPropagation(); toggleTopicStatus(${i});" title="Click to cycle status: Not Started ➔ Studying ➔ Mastered">
-                                                    <span class="status-indicator status-not-started" id="topicStatusPill-${i}">
-                                                        <i class="far fa-circle"></i> Not Started
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <div class="topic-badges-group">
-                                                ${topic.category ? `<span class="topic-cat-badge">${escapeHtml(topic.category)}</span>` : ''}
-                                                ${topic.timestamp ? `<span class="topic-timestamp-badge" title="Video timestamp"><i class="fas fa-clock"></i> ${escapeHtml(topic.timestamp)}</span>` : ''}
-                                            </div>
-                                        </div>
-                                        <h3 class="topic-title">${escapeHtml(topic.title)}</h3>
-                                        <p class="topic-desc">${formatInline(topic.description)}</p>
-                                        <div class="topic-extract-banner">
-                                            <div class="banner-main-btn" onclick="showTopicExtractModal(${i}, 'extract')" title="View exact code &amp; demonstration from video">
-                                                <i class="fas fa-circle-play"></i>
-                                                <span>Exact Video Extract &amp; Code</span>
-                                            </div>
-                                            <button type="button" class="btn-explain-simpler" onclick="event.stopPropagation(); showTopicExtractModal(${i}, 'simpler')" title="Explain this topic &amp; code in super simple beginner-friendly words">
-                                                <i class="fas fa-wand-magic-sparkles"></i>
-                                                <span>Explain Simpler 💡</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <div class="topic-actions" onclick="event.stopPropagation();">
-                                        <button class="btn btn-gfg" onclick="openGeeksForGeeks('${escapedTitle}')" title="Search '${escapedTitle}' on official GeeksforGeeks website">
-                                            <i class="fas fa-search"></i> Search on GeeksforGeeks
-                                        </button>
-                                        <span class="topic-search-tip">
-                                            <i class="fas fa-arrow-up-right-from-square"></i> Open topic tutorials on GeeksforGeeks
-                                        </span>
-                                    </div>
-                                </div>`;
-                        });
-                        initCategoryFilters();
-                        filterTopics();
-                        loadTopicMastery();
-                    }
-                }
-                showToast('Video successfully re-analyzed with high accuracy!', 'success');
+                if (data.summary) renderSummaryContent(data.summary);
+                if (data.key_points && data.key_points.length) renderKeyPoints(data.key_points);
+                if (data.topics && data.topics.length) renderTopicsGrid(data.topics);
+                showToast('Video re-analyzed successfully', 'success');
             }
         })
         .catch(() => {
-            showToast('Failed to re-analyze. Please try again.', 'error');
+            showToast('Failed to re-analyze video.', 'error');
         })
         .finally(() => {
             btn.disabled = false;
-            btn.innerHTML = '<i class="fas fa-wand-magic-sparkles"></i> Re-analyze Video';
+            btn.innerHTML = `${SVG_REFRESH} Re-analyze Video`;
         });
-}
-
-function showToast(message, type) {
-    const toast = document.createElement('div');
-    toast.className = `toast toast-${type}`;
-    let icon = 'fa-info-circle';
-    if (type === 'success') icon = 'fa-check-circle';
-    else if (type === 'error') icon = 'fa-exclamation-circle';
-    toast.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
-    document.body.appendChild(toast);
-    setTimeout(() => toast.classList.add('toast-show'), 10);
-    setTimeout(() => {
-        toast.classList.remove('toast-show');
-        setTimeout(() => toast.remove(), 300);
-    }, 4500);
 }
 
 let currentCategoryFilter = 'all';
@@ -2562,10 +1680,7 @@ function filterTopics() {
     const searchInput = document.getElementById('topicSearchInput');
     const clearBtn = document.getElementById('topicSearchClear');
     const query = (searchInput ? searchInput.value : '').toLowerCase().trim();
-
-    if (clearBtn) {
-        clearBtn.style.display = query ? 'block' : 'none';
-    }
+    if (clearBtn) clearBtn.style.display = query ? 'block' : 'none';
 
     const cards = document.querySelectorAll('#topicsGrid .topic-card');
     let visibleCount = 0;
@@ -2573,10 +1688,8 @@ function filterTopics() {
     cards.forEach(card => {
         const cardSearch = (card.getAttribute('data-search') || '').toLowerCase();
         const cardCat = (card.getAttribute('data-category') || '').toLowerCase();
-
         const matchesQuery = !query || cardSearch.includes(query);
         const matchesCategory = currentCategoryFilter === 'all' || cardCat.includes(currentCategoryFilter.toLowerCase());
-
         if (matchesQuery && matchesCategory) {
             card.style.display = 'flex';
             visibleCount++;
@@ -2610,14 +1723,10 @@ function initCategoryFilters() {
     const filterContainer = document.getElementById('topicCategoryFilters');
     if (!filterContainer) return;
 
-    // Extract unique categories
     const categories = new Set();
     ALL_TOPICS.forEach(t => {
-        if (t.category && t.category.trim()) {
-            categories.add(t.category.trim());
-        }
+        if (t.category && t.category.trim()) categories.add(t.category.trim());
     });
-
     if (categories.size <= 1) return;
 
     let html = `<button type="button" class="cat-filter-btn active" data-cat="all" onclick="filterByCategory('all', this)">All (${ALL_TOPICS.length})</button>`;
@@ -2627,24 +1736,170 @@ function initCategoryFilters() {
         const escapedArg = cat.toLowerCase().replace(/'/g, "\\'");
         html += `<button type="button" class="cat-filter-btn" data-cat="${escapeHtml(cat.toLowerCase())}" onclick="filterByCategory('${escapedArg}', this)">${safeCat} (${count})</button>`;
     });
-
     filterContainer.innerHTML = html;
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+    const activeTab = document.querySelector('.tab.active');
+    if (activeTab) positionTabIndicator(activeTab);
+
+    window.addEventListener('resize', () => {
+        const current = document.querySelector('.tab.active');
+        if (current) positionTabIndicator(current);
+    });
+
+    const tabList = document.querySelector('.tabs[role="tablist"]');
+    if (tabList) {
+        tabList.addEventListener('keydown', (e) => {
+            const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+            const currentIdx = tabs.indexOf(document.activeElement);
+            if (currentIdx === -1) return;
+
+            let nextIdx = currentIdx;
+            if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+            else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+            else if (e.key === 'Home') nextIdx = 0;
+            else if (e.key === 'End') nextIdx = tabs.length - 1;
+            else return;
+
+            e.preventDefault();
+            tabs[nextIdx].focus();
+            const targetTab = tabs[nextIdx].getAttribute('data-tab');
+            if (targetTab) switchTab(targetTab);
+        });
+    }
+
     initCategoryFilters();
     loadTopicMastery();
+
     const rawEl = document.getElementById('rawSummaryData');
     if (rawEl && rawEl.textContent.trim()) {
         renderSummaryContent(rawEl.textContent);
     }
-    // Format initial key points
-    const kpSpans = document.querySelectorAll('#keyPointsList .key-point-item > span:not(.key-point-bullet)');
-    kpSpans.forEach(sp => {
+
+    document.querySelectorAll('#keyPointsList .key-point-text').forEach(sp => {
         sp.innerHTML = formatInline(sp.textContent);
     });
-    // Format transcript log into structured scene cards
-    formatTranscriptLog();
+
+    if (!document.getElementById('segmentsList')) {
+        formatTranscriptLog();
+    }
+
+    const lectureVideo = document.getElementById('lectureVideo');
+    if (lectureVideo) {
+        lectureVideo.addEventListener('timeupdate', () => {
+            highlightSegmentAtTime(lectureVideo.currentTime);
+        });
+    }
+
+    if (YOUTUBE_ID && document.getElementById('ytPlayerFrame')) {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+    }
+
+    const initialTime = {{ (initial_time | tojson) if initial_time is not none else 'null' }};
+    if (initialTime !== null && !isNaN(initialTime)) {
+        seekVideo(initialTime);
+    }
+
+    const isPartialProcessing = {{ 'true' if is_partial_processing else 'false' }};
+    if (isPartialProcessing) {
+        startStudyStatusPolling();
+    }
 });
+
+function startStudyStatusPolling() {
+    let studyPollTimer = setInterval(() => {
+        fetch(`/api/video/{{ video.id }}/study-status`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.status === 'failed') {
+                    clearInterval(studyPollTimer);
+                    const sumEl = document.getElementById('summaryText');
+                    if (sumEl) {
+                        sumEl.innerHTML = `<p style="color: var(--danger);">${escapeHtml(data.error_message || 'Background generation failed.')}</p>`;
+                    }
+                    return;
+                }
+                if (data.summary && data.topics) {
+                    clearInterval(studyPollTimer);
+                    const rawData = document.getElementById('rawSummaryData');
+                    if (rawData) rawData.textContent = data.summary;
+                    renderSummaryContent(data.summary);
+                    if (data.key_points) renderKeyPoints(data.key_points);
+                    renderTopicsGrid(data.topics);
+                    showToast('Summary, key points, and topics are ready', 'success');
+                }
+            })
+            .catch(() => {});
+    }, 2000);
+}
+
+function askVideoQuestion() {
+    const input = document.getElementById('askQuestionInput');
+    const btn = document.getElementById('askQuestionBtn');
+    const box = document.getElementById('askAnswerBox');
+    const answerEl = document.getElementById('askAnswerText');
+    const sourcesEl = document.getElementById('askSourcesList');
+    if (!input || !box || !answerEl || !sourcesEl) return;
+
+    const question = input.value.trim();
+    if (!question) {
+        showToast('Please enter a question.', 'error');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Thinking...';
+    box.style.display = 'block';
+    answerEl.classList.remove('ask-answer-fade');
+    answerEl.innerHTML = '<span style="color: var(--text-muted);">Searching video transcript...</span>';
+    sourcesEl.innerHTML = '';
+
+    fetch(`/api/video/{{ video.id }}/ask`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCsrfToken()
+        },
+        body: JSON.stringify({ question: question })
+    })
+    .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    .then(({ ok, data }) => {
+        if (!ok) {
+            answerEl.innerHTML = `<span style="color: var(--danger);">${escapeHtml(data.error || 'Could not answer question.')}</span>`;
+            return;
+        }
+        answerEl.innerHTML = `<p>${escapeHtml(data.answer || 'No answer returned.')}</p>`;
+        void answerEl.offsetWidth;
+        answerEl.classList.add('ask-answer-fade');
+
+        if (Array.isArray(data.sources) && data.sources.length > 0) {
+            sourcesEl.innerHTML = '<span class="ask-sources-label">Sources:</span>' +
+                data.sources.map(src => {
+                    const sec = Number(src.start_sec || 0);
+                    const label = formatMMSS(sec);
+                    const snippet = escapeHtml((src.text || '').slice(0, 90)) + ((src.text || '').length > 90 ? '...' : '');
+                    return `<button type="button" class="timestamp-jump-link ask-source-btn" onclick="seekVideo(${sec})" title="${escapeHtml(src.text || '')}">
+                        ${SVG_PLAY} ${label} &mdash; ${snippet}
+                    </button>`;
+                }).join('');
+        }
+    })
+    .catch(() => {
+        answerEl.innerHTML = '<span style="color: var(--danger);">Network error while asking question.</span>';
+    })
+    .finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = `${SVG_SEND} Ask`;
+    });
+}
+
+function downloadStudyPdf() {
+    const includeQuiz = document.getElementById('includeQuizCheckbox');
+    const suffix = (includeQuiz && includeQuiz.checked) ? '?quiz=1' : '';
+    window.location.href = `/video/{{ video.id }}/export.pdf${suffix}`;
+}
 </script>
 {% endblock %}

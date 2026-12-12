@@ -1,80 +1,107 @@
 {% extends "base.html" %}
 
-{% block title %}Upload Video — AI Summarizer{% endblock %}
+{% block title %}Upload Video | {{ app_name }}{% endblock %}
 
 {% block content %}
 <section class="page-section">
-    <div class="container container-sm">
+    <div class="container">
         <div class="section-header">
             <h1 class="section-title">Upload Your Video</h1>
-            <p class="section-subtitle">Drag and drop or select a video file to get started</p>
+            <p class="section-subtitle">Upload a lecture recording or paste a YouTube link to generate summaries and quizzes</p>
         </div>
 
-        <div class="upload-card">
-            <form id="uploadForm" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
-                <!-- Drag and Drop Zone -->
-                <div class="dropzone" id="dropzone">
-                    <div class="dropzone-content" id="dropzoneContent">
-                        <div class="dropzone-icon">
-                            <i class="fas fa-cloud-upload-alt"></i>
+        <div class="upload-shell-card">
+            <div class="upload-methods-grid">
+                <div class="upload-pane">
+                    <form id="uploadForm" action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="dropzone" id="dropzone">
+                            <div class="dropzone-content" id="dropzoneContent">
+                                <div class="dropzone-icon">
+                                    <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                </div>
+                                <h3>Drag &amp; drop your video here</h3>
+                                <p>or click to browse local files</p>
+                                <div class="dropzone-formats">
+                                    <span class="format-badge">MP4</span>
+                                    <span class="format-badge">MOV</span>
+                                    <span class="format-badge">WEBM</span>
+                                    <span class="format-badge">AVI</span>
+                                    <span class="format-badge">MKV</span>
+                                </div>
+                                <p class="dropzone-limit">Maximum file size: {{ max_size_display | default('2 GB') }}</p>
+                            </div>
+                            <input type="file" name="video" id="videoInput" accept=".mp4,.mov,.webm,.avi,.mkv" hidden>
                         </div>
-                        <h3>Drag & Drop your video here</h3>
-                        <p>or click to browse files</p>
-                        <div class="dropzone-formats">
-                            <span class="format-badge">MP4</span>
-                            <span class="format-badge">MOV</span>
-                            <span class="format-badge">WEBM</span>
-                            <span class="format-badge">AVI</span>
-                            <span class="format-badge">MKV</span>
-                        </div>
-                        <p class="dropzone-limit">Maximum file size: {{ max_size_display | default('2 GB') }}</p>
-                    </div>
-                    <input type="file" name="video" id="videoInput" accept=".mp4,.mov,.webm,.avi,.mkv" hidden>
-                </div>
 
-                <!-- File Preview (hidden until file selected) -->
-                <div class="file-preview" id="filePreview" style="display: none;">
-                    <div class="file-preview-info">
-                        <div class="file-icon">
-                            <i class="fas fa-video"></i>
+                        <div class="file-preview" id="filePreview" style="display: none;">
+                            <div class="file-preview-info">
+                                <div class="file-icon">
+                                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="14" x="3" y="5" rx="2"/><path d="m10 9 5 3-5 3Z"/></svg>
+                                </div>
+                                <div class="file-details">
+                                    <span class="file-name" id="fileName">video.mp4</span>
+                                    <span class="file-size" id="fileSize">0 MB</span>
+                                </div>
+                                <button type="button" class="file-remove" id="fileRemove" aria-label="Remove file">
+                                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                </button>
+                            </div>
+                            <div class="video-preview-container" id="videoPreviewContainer" style="display: none;">
+                                <video id="videoPreview" controls></video>
+                            </div>
                         </div>
-                        <div class="file-details">
-                            <span class="file-name" id="fileName">video.mp4</span>
-                            <span class="file-size" id="fileSize">0 MB</span>
+
+                        <div class="upload-progress" id="uploadProgress" style="display: none;">
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="progressBar"></div>
+                            </div>
+                            <span class="progress-text" id="progressText">Uploading... 0%</span>
                         </div>
-                        <button type="button" class="file-remove" id="fileRemove" aria-label="Remove file">
-                            <i class="fas fa-times"></i>
+
+                        <div class="upload-error" id="uploadError" style="display: none;">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            <span id="errorText"></span>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg btn-full" id="uploadBtn" disabled>
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            Upload &amp; Process Video
                         </button>
-                    </div>
-                    <div class="video-preview-container" id="videoPreviewContainer" style="display: none;">
-                        <video id="videoPreview" controls></video>
-                    </div>
+                    </form>
                 </div>
 
-                <!-- Upload Progress -->
-                <div class="upload-progress" id="uploadProgress" style="display: none;">
-                    <div class="progress-bar-container">
-                        <div class="progress-bar" id="progressBar"></div>
+                <div class="upload-pane upload-pane-divider">
+                    <div class="youtube-card-header">
+                        <div class="youtube-badge-icon">
+                            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="14" x="2" y="5" rx="3"/><polygon points="10 9 16 12 10 15 10 9"/></svg>
+                        </div>
+                        <h3>Paste a YouTube link</h3>
+                        <p>Uses existing captions first, or downloads audio up to {{ max_yt_minutes | default(60) }} minutes.</p>
                     </div>
-                    <span class="progress-text" id="progressText">Uploading... 0%</span>
+                    <form id="youtubeForm" action="{{ url_for('upload') }}" method="POST" class="youtube-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div class="form-group">
+                            <label for="youtubeUrlInput" class="form-label">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                                YouTube URL
+                            </label>
+                            <input type="url" id="youtubeUrlInput" name="youtube_url" class="form-input"
+                                   placeholder="https://www.youtube.com/watch?v=..." required>
+                            <small class="form-help">Supports youtube.com and youtu.be links. Requires internet access; study only content you have permission to access.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg btn-full" id="youtubeSubmitBtn">
+                            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                            Process YouTube Video
+                        </button>
+                    </form>
                 </div>
-
-                <!-- Error Message -->
-                <div class="upload-error" id="uploadError" style="display: none;">
-                    <i class="fas fa-exclamation-triangle"></i>
-                    <span id="errorText"></span>
-                </div>
-
-                <!-- Submit Button -->
-                <button type="submit" class="btn btn-primary btn-lg btn-full" id="uploadBtn" disabled>
-                    <i class="fas fa-upload"></i> Upload & Process Video
-                </button>
-            </form>
+            </div>
         </div>
 
         <div class="upload-tip">
-            <i class="fas fa-info-circle"></i>
-            <span>Tip: For best results, upload clear educational videos with good audio quality.</span>
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Tip: Lectures with clear speech or existing captions transcribe fastest and yield the sharpest quiz questions.</span>
         </div>
     </div>
 </section>
@@ -100,11 +127,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const progressBar = document.getElementById('progressBar');
     const progressText = document.getElementById('progressText');
 
-    const allowedTypes = ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo', 'video/x-matroska'];
+    const uploadIconHtml = uploadBtn ? uploadBtn.innerHTML : 'Upload &amp; Process Video';
     const maxSize = {{ max_size_bytes | default(2147483648) }};
     const maxSizeDisplay = "{{ max_size_display | default('2 GB') }}";
 
-    // Drag and drop events
     dropzone.addEventListener('click', () => videoInput.click());
 
     dropzone.addEventListener('dragover', (e) => {
@@ -133,10 +159,8 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     function handleFile(file) {
-        // Reset error
         uploadError.style.display = 'none';
 
-        // Validate type
         const ext = file.name.split('.').pop().toLowerCase();
         const validExts = ['mp4', 'mov', 'webm', 'avi', 'mkv'];
         if (!validExts.includes(ext)) {
@@ -144,20 +168,17 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
 
-        // Validate size
         if (file.size > maxSize) {
             showError(`File is too large (${formatSize(file.size)}). Maximum size is ${maxSizeDisplay}.`);
             return;
         }
 
-        // Show preview
         fileName.textContent = file.name;
         fileSize.textContent = formatSize(file.size);
         dropzoneContent.style.display = 'none';
         filePreview.style.display = 'block';
         uploadBtn.disabled = false;
 
-        // Video preview
         const url = URL.createObjectURL(file);
         videoPreview.src = url;
         videoPreviewContainer.style.display = 'block';
@@ -186,21 +207,20 @@ document.addEventListener('DOMContentLoaded', function() {
         return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
     }
 
-    // Upload with progress
     uploadForm.addEventListener('submit', function(e) {
         e.preventDefault();
         const formData = new FormData(this);
-        
+
         uploadBtn.disabled = true;
-        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+        uploadBtn.textContent = 'Uploading...';
         uploadProgress.style.display = 'block';
 
         const xhr = new XMLHttpRequest();
         xhr.open('POST', this.action, true);
 
-        xhr.upload.addEventListener('progress', function(e) {
-            if (e.lengthComputable) {
-                const pct = Math.round((e.loaded / e.total) * 100);
+        xhr.upload.addEventListener('progress', function(ev) {
+            if (ev.lengthComputable) {
+                const pct = Math.round((ev.loaded / ev.total) * 100);
                 progressBar.style.width = pct + '%';
                 progressText.textContent = `Uploading... ${pct}%`;
             }
@@ -208,25 +228,23 @@ document.addEventListener('DOMContentLoaded', function() {
 
         xhr.addEventListener('load', function() {
             if (xhr.status === 200 || xhr.status === 302) {
-                // Follow redirect
                 const redirectUrl = xhr.responseURL || xhr.getResponseHeader('Location');
                 if (redirectUrl) {
                     window.location.href = redirectUrl;
                 } else {
-                    // Parse redirect from HTML response
                     window.location.href = xhr.responseURL;
                 }
             } else {
                 showError('Upload failed. Please try again.');
                 uploadBtn.disabled = false;
-                uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload & Process Video';
+                uploadBtn.innerHTML = uploadIconHtml;
             }
         });
 
         xhr.addEventListener('error', function() {
             showError('Upload failed. Please check your connection and try again.');
             uploadBtn.disabled = false;
-            uploadBtn.innerHTML = '<i class="fas fa-upload"></i> Upload & Process Video';
+            uploadBtn.innerHTML = uploadIconHtml;
         });
 
         xhr.send(formData);

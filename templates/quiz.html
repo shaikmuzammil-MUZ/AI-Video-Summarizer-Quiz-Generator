@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 
-{% block title %}Quiz — {{ video.original_name }}{% endblock %}
+{% block title %}{{ video.original_name }} Quiz | {{ app_name }}{% endblock %}
 
 {% block content %}
 <section class="page-section">
     <div class="container container-sm">
         <form id="quizForm" action="{{ url_for('submit_quiz', quiz_id=quiz.id) }}" method="POST">
-            <!-- Quiz Header -->
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
             <div class="quiz-header-bar">
                 <div class="quiz-info">
                     <span class="quiz-badge badge-{{ quiz.difficulty }}">
@@ -19,19 +20,17 @@
                 </div>
             </div>
 
-            <!-- Progress Bar -->
             <div class="quiz-progress-bar">
-                <div class="quiz-progress-fill" id="quizProgressFill" style="width: {{ (1 / (questions | length) * 100) }}%"></div>
+                <div class="quiz-progress-fill" id="quizProgressFill" style="width: {{ (1 / (questions | length) * 100) if questions else 0 }}%"></div>
             </div>
 
-            <!-- Questions Container -->
             <div class="quiz-questions-container" id="questionsContainer">
                 {% for q in questions %}
                 <div class="quiz-question-slide" id="question-{{ loop.index }}" {% if not loop.first %}style="display: none;"{% endif %}>
                     <div class="question-card">
                         <div class="question-number">Question {{ loop.index }}</div>
                         <h2 class="question-text">{{ q.question }}</h2>
-                        
+
                         <div class="options-list">
                             <label class="option-item" id="opt-{{ q.id }}-A">
                                 <input type="radio" name="q_{{ q.id }}" value="A">
@@ -67,41 +66,52 @@
                 {% endfor %}
             </div>
 
-            <!-- Navigation Buttons -->
             <div class="quiz-nav">
                 <button type="button" class="btn btn-outline" id="prevBtn" onclick="prevQuestion()" disabled>
-                    <i class="fas fa-arrow-left"></i> Previous
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                    Previous
                 </button>
+
                 <div class="quiz-dots" id="quizDots">
                     {% for q in questions %}
-                    <button type="button" class="quiz-dot {% if loop.first %}active{% endif %}" 
-                            onclick="goToQuestion({{ loop.index }})" 
-                            id="dot-{{ loop.index }}"></button>
+                    <button type="button" class="quiz-dot {% if loop.first %}active{% endif %}"
+                            onclick="goToQuestion({{ loop.index }})"
+                            id="dot-{{ loop.index }}"
+                            aria-label="Go to question {{ loop.index }}"></button>
                     {% endfor %}
                 </div>
+
                 <button type="button" class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">
-                    Next <i class="fas fa-arrow-right"></i>
+                    Next
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                 </button>
                 <button type="button" class="btn btn-success" id="submitBtn" onclick="confirmSubmit()" style="display: none;">
-                    <i class="fas fa-check-circle"></i> Submit Quiz
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                    Submit Quiz
                 </button>
             </div>
+
+            <p class="quiz-kbd-hint">
+                Keyboard shortcuts: <code>1-4</code> or <code>A-D</code> to select an answer · <code>Arrow Left/Right</code> or <code>Enter</code> to navigate
+            </p>
         </form>
     </div>
 </section>
 
-<!-- Submit Confirmation Modal -->
-<div class="modal-overlay" id="submitModal" style="display: none;">
+<div class="modal-overlay" id="submitModal" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle">
     <div class="modal-card">
-        <div class="modal-icon">
-            <i class="fas fa-clipboard-check"></i>
+        <div style="margin-bottom: var(--space-3); color: var(--primary);">
+            <svg class="icon icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
         </div>
-        <h3>Submit Quiz?</h3>
-        <p id="submitMessage">You have answered all questions. Ready to submit?</p>
-        <div class="modal-actions">
-            <button class="btn btn-outline" onclick="closeModal()">Review Answers</button>
-            <button class="btn btn-primary" onclick="submitQuiz()">
-                <i class="fas fa-check"></i> Submit
+        <h3 id="submitModalTitle">Submit Quiz?</h3>
+        <p id="submitMessage" style="margin: var(--space-3) 0 var(--space-5); color: var(--text-muted);">
+            You have answered all questions. Ready to submit?
+        </p>
+        <div style="display: flex; justify-content: center; gap: var(--space-3); flex-wrap: wrap;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Review Answers</button>
+            <button type="button" class="btn btn-primary" onclick="submitQuiz()">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                Confirm Submit
             </button>
         </div>
     </div>
@@ -111,62 +121,62 @@
 {% block scripts %}
 <script>
 const totalQuestions = {{ questions | length }};
-let currentQuestion = 1;
+let currentIndex = 1;
 
-function showQuestion(num) {
-    document.querySelectorAll('.quiz-question-slide').forEach(s => s.style.display = 'none');
-    document.getElementById(`question-${num}`).style.display = 'block';
-    
-    document.getElementById('currentQ').textContent = num;
-    document.getElementById('quizProgressFill').style.width = (num / totalQuestions * 100) + '%';
+function goToQuestion(idx) {
+    if (totalQuestions === 0) return;
+    if (idx < 1 || idx > totalQuestions) return;
 
-    document.getElementById('prevBtn').disabled = num === 1;
-    
-    if (num === totalQuestions) {
+    const currentSlide = document.getElementById(`question-${currentIndex}`);
+    if (currentSlide) currentSlide.style.display = 'none';
+    const currentDot = document.getElementById(`dot-${currentIndex}`);
+    if (currentDot) currentDot.classList.remove('active');
+
+    currentIndex = idx;
+    const nextSlide = document.getElementById(`question-${currentIndex}`);
+    if (nextSlide) nextSlide.style.display = 'block';
+    const nextDot = document.getElementById(`dot-${currentIndex}`);
+    if (nextDot) nextDot.classList.add('active');
+
+    document.getElementById('currentQ').textContent = currentIndex;
+    document.getElementById('quizProgressFill').style.width = ((currentIndex / totalQuestions) * 100) + '%';
+
+    document.getElementById('prevBtn').disabled = (currentIndex === 1);
+    if (currentIndex === totalQuestions) {
         document.getElementById('nextBtn').style.display = 'none';
         document.getElementById('submitBtn').style.display = 'inline-flex';
     } else {
         document.getElementById('nextBtn').style.display = 'inline-flex';
         document.getElementById('submitBtn').style.display = 'none';
     }
-
-    // Update dots
-    document.querySelectorAll('.quiz-dot').forEach((d, i) => {
-        d.classList.toggle('active', i + 1 === num);
-    });
-
-    currentQuestion = num;
 }
 
 function nextQuestion() {
-    if (currentQuestion < totalQuestions) {
-        showQuestion(currentQuestion + 1);
-    }
+    if (currentIndex < totalQuestions) goToQuestion(currentIndex + 1);
 }
 
 function prevQuestion() {
-    if (currentQuestion > 1) {
-        showQuestion(currentQuestion - 1);
-    }
+    if (currentIndex > 1) goToQuestion(currentIndex - 1);
 }
 
-function goToQuestion(num) {
-    showQuestion(num);
+function markAnsweredDot(slideIdx) {
+    const dot = document.getElementById(`dot-${slideIdx}`);
+    if (dot) dot.classList.add('answered');
 }
+
+document.querySelectorAll('.option-item input[type="radio"]').forEach(radio => {
+    radio.addEventListener('change', () => {
+        markAnsweredDot(currentIndex);
+    });
+});
 
 function confirmSubmit() {
-    // Count unanswered
     const form = document.getElementById('quizForm');
-    let answered = 0;
-    for (let i = 0; i < totalQuestions; i++) {
-        const inputs = form.querySelectorAll(`input[type="radio"]`);
-        // Check each question group
-    }
-    
-    const allRadioGroups = new Set();
-    form.querySelectorAll('input[type="radio"]').forEach(r => allRadioGroups.add(r.name));
+    const names = new Set();
+    form.querySelectorAll('input[type="radio"]').forEach(r => names.add(r.name));
+
     let unanswered = 0;
-    allRadioGroups.forEach(name => {
+    names.forEach(name => {
         if (!form.querySelector(`input[name="${name}"]:checked`)) {
             unanswered++;
         }
@@ -174,37 +184,65 @@ function confirmSubmit() {
 
     const msg = document.getElementById('submitMessage');
     if (unanswered > 0) {
-        msg.textContent = `You have ${unanswered} unanswered question${unanswered > 1 ? 's' : ''}. Are you sure you want to submit?`;
+        msg.textContent = `You have ${unanswered} unanswered question(s). Submit anyway?`;
     } else {
         msg.textContent = 'You have answered all questions. Ready to submit?';
     }
-
-    document.getElementById('submitModal').style.display = 'flex';
+    document.getElementById('submitModal').classList.add('open');
 }
 
 function closeModal() {
-    document.getElementById('submitModal').style.display = 'none';
+    document.getElementById('submitModal').classList.remove('open');
 }
 
 function submitQuiz() {
     document.getElementById('quizForm').submit();
 }
 
-// Mark answered dots
-document.querySelectorAll('input[type="radio"]').forEach(radio => {
-    radio.addEventListener('change', function() {
-        // Find which question this belongs to
-        const slide = this.closest('.quiz-question-slide');
-        const idx = slide.id.split('-')[1];
-        const dot = document.getElementById(`dot-${idx}`);
-        if (dot) dot.classList.add('answered');
-    });
+document.addEventListener('keydown', (e) => {
+    const modal = document.getElementById('submitModal');
+    if (modal && modal.classList.contains('open')) {
+        if (e.key === 'Escape') closeModal();
+        return;
+    }
+
+    const activeTag = document.activeElement ? document.activeElement.tagName : '';
+    if (activeTag === 'INPUT' && document.activeElement.type !== 'radio') return;
+    if (activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+
+    const key = e.key.toLowerCase();
+    const keyMap = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', 'a': 'A', 'b': 'B', 'c': 'C', 'd': 'D' };
+    if (keyMap[key]) {
+        const slide = document.getElementById(`question-${currentIndex}`);
+        if (slide) {
+            const radio = slide.querySelector(`input[type="radio"][value="${keyMap[key]}"]`);
+            if (radio) {
+                radio.checked = true;
+                markAnsweredDot(currentIndex);
+            }
+        }
+        return;
+    }
+
+    if (e.key === 'ArrowLeft') {
+        prevQuestion();
+    } else if (e.key === 'ArrowRight') {
+        nextQuestion();
+    } else if (e.key === 'Enter' && activeTag !== 'BUTTON' && activeTag !== 'A') {
+        e.preventDefault();
+        if (currentIndex < totalQuestions) {
+            nextQuestion();
+        } else {
+            confirmSubmit();
+        }
+    }
 });
 
-// Keyboard navigation
-document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowRight' && currentQuestion < totalQuestions) nextQuestion();
-    if (e.key === 'ArrowLeft' && currentQuestion > 1) prevQuestion();
+document.addEventListener('DOMContentLoaded', () => {
+    if (totalQuestions === 1) {
+        document.getElementById('nextBtn').style.display = 'none';
+        document.getElementById('submitBtn').style.display = 'inline-flex';
+    }
 });
 </script>
 {% endblock %}

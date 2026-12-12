@@ -13,34 +13,260 @@ from collections import Counter
 # ---------------------------------------------------------------------------
 # Stopwords & Conversational Filter Words
 # ---------------------------------------------------------------------------
-STOPWORDS = {
-    "a", "about", "above", "after", "again", "against", "all", "am", "an", "and",
-    "any", "are", "arent", "as", "at", "be", "because", "been", "before", "being",
-    "below", "between", "both", "but", "by", "cant", "cannot", "could", "couldnt",
-    "did", "didnt", "do", "does", "doesnt", "doing", "dont", "down", "during",
-    "each", "few", "for", "from", "further", "had", "hadnt", "has", "hasnt",
-    "have", "havent", "having", "he", "hed", "hell", "hes", "her", "here",
-    "heres", "hers", "herself", "him", "himself", "his", "how", "hows", "i",
-    "id", "ill", "im", "ive", "if", "in", "into", "is", "isnt", "it", "its",
-    "itself", "lets", "me", "more", "most", "mustnt", "my", "myself", "no",
-    "nor", "not", "of", "off", "on", "once", "only", "or", "other", "ought",
-    "our", "ours", "ourselves", "out", "over", "own", "same", "shant", "she",
-    "shed", "shell", "shes", "should", "shouldnt", "so", "some", "such", "than",
-    "that", "thats", "the", "their", "theirs", "them", "themselves", "then",
-    "there", "theres", "these", "they", "theyd", "theyll", "theyre", "theyve",
-    "this", "those", "through", "to", "too", "under", "until", "up", "very",
-    "was", "wasnt", "we", "wed", "well", "were", "weve", "werent", "what",
-    "whats", "when", "whens", "where", "wheres", "which", "while", "who", "whos",
-    "whom", "why", "whys", "with", "wont", "would", "wouldnt", "you", "youd",
-    "youll", "youre", "youve", "your", "yours", "yourself", "yourselves",
-    # Speech conversational filler words
-    "also", "just", "like", "okay", "actually", "basically", "really", "going",
-    "say", "know", "want", "see", "let", "us", "got", "right", "yeah", "guys",
-    "remember", "later", "whatever", "welcome", "hello", "hi", "video", "channel",
-    "subscribe", "bell", "icon", "comment", "watching", "today", "now",
-    # Visual and slide filler words
-    "screen", "content", "scene", "slide", "slides", "frame", "showing"
+STOP_WORDS = {
+    "a", "about", "above", "across", "after", "again", "against", "all", "almost",
+    "alone", "along", "already", "also", "although", "always", "am", "among", "an",
+    "and", "another", "any", "anybody", "anyone", "anything", "anywhere", "are",
+    "arent", "around", "as", "ask", "asked", "asking", "at", "away", "back", "be",
+    "became", "because", "become", "becomes", "been", "before", "being", "below",
+    "between", "beyond", "both", "but", "by", "call", "called", "can", "cannot",
+    "cant", "come", "could", "couldnt", "did", "didnt", "do", "does", "doesnt",
+    "doing", "done", "dont", "down", "during", "each", "either", "else", "enough",
+    "even", "ever", "every", "everybody", "everyone", "everything", "everywhere",
+    "few", "find", "first", "five", "for", "four", "from", "further", "get", "gets",
+    "getting", "give", "given", "gives", "go", "goes", "going", "gonna", "got",
+    "gotta", "had", "hadnt", "has", "hasnt", "have", "havent", "having", "he",
+    "hed", "hell", "her", "here", "heres", "hers", "herself", "hes", "him",
+    "himself", "his", "how", "however", "hows", "i", "id", "if", "ill", "im", "in",
+    "into", "is", "isnt", "it", "its", "itself", "ive", "just", "keep", "kind",
+    "knew", "know", "known", "last", "later", "least", "less", "let", "lets",
+    "like", "likely", "lot", "lots", "made", "make", "makes", "making", "many",
+    "may", "maybe", "me", "mean", "means", "might", "more", "most", "mostly",
+    "much", "must", "mustnt", "my", "myself", "near", "need", "needs", "neither",
+    "never", "new", "next", "nine", "no", "nobody", "none", "nor", "not", "nothing",
+    "now", "nowhere", "of", "off", "often", "oh", "ok", "okay", "on", "once",
+    "one", "only", "onto", "or", "other", "others", "ought", "our", "ours",
+    "ourselves", "out", "over", "own", "part", "perhaps", "put", "quite", "rather",
+    "really", "refer", "refers", "right", "said", "same", "say", "saying", "says",
+    "second", "see", "seeing", "seem", "seen", "several", "shall", "shant", "she",
+    "shed", "shell", "shes", "should", "shouldnt", "show", "shown", "shows",
+    "since", "six", "so", "some", "somebody", "someone", "something", "sometimes",
+    "somewhere", "soon", "sort", "still", "stuff", "such", "sure", "take", "taken",
+    "takes", "taking", "talk", "talking", "tell", "telling", "ten", "than", "thank",
+    "thanks", "that", "thats", "the", "their", "theirs", "them", "themselves",
+    "then", "there", "theres", "these", "they", "theyd", "theyll", "theyre",
+    "theyve", "thing", "things", "think", "third", "this", "those", "though",
+    "three", "through", "thus", "to", "today", "together", "too", "toward",
+    "towards", "try", "trying", "two", "uh", "uhh", "um", "umm", "under", "until",
+    "up", "upon", "us", "use", "used", "uses", "using", "usually", "very", "via",
+    "video", "videos", "wanna", "want", "wants", "was", "wasnt", "way", "ways",
+    "we", "wed", "well", "went", "were", "werent", "weve", "what", "whatever",
+    "whats", "when", "whens", "where", "wheres", "whether", "which", "while",
+    "who", "whom", "whos", "whose", "why", "whys", "will", "with", "within",
+    "without", "wont", "would", "wouldnt", "yeah", "yep", "yes", "yet", "you",
+    "youd", "youll", "your", "youre", "yours", "yourself", "yourselves", "youve",
+    # Spoken lecture & visual slide filler words
+    "actually", "basically", "bit", "channel", "class", "comment", "course",
+    "cover", "covered", "covering", "define", "defined", "example", "examples",
+    "folks", "frame", "frames", "friends", "guys", "hello", "hey", "hi", "icon",
+    "lecture", "lectures", "lesson", "look", "looking", "move", "moving",
+    "remember", "scene", "screen", "section", "showing", "slide", "slides",
+    "start", "started", "starting", "step", "subscribe", "tutorial", "understand",
+    "watch", "watching", "welcome", "bell", "share", "good", "great", "nice",
+    "big", "small", "important", "different", "similar", "various", "simple",
+    "easy", "hard", "literally", "essentially", "simply", "totally", "definitely",
+    "probably", "minute", "minutes", "second", "seconds", "hour", "hours",
+    "bye", "goodbye", "content", "concept", "concepts", "topic", "topics",
 }
+
+# Backwards-compatible alias
+STOPWORDS = STOP_WORDS
+
+GENERIC_TITLES = {
+    "introduction", "conclusion", "overview", "summary", "example", "examples",
+    "thanks", "thank you", "welcome", "basics", "recap", "agenda", "outline",
+    "topic", "topics", "things", "thing", "discussion", "intro", "outro",
+    "background", "review", "wrap up", "closing", "closing remarks",
+    "key points", "takeaways",
+}
+
+# Common non-noun verbs/adverbs that alone should not count as a noun-like anchor word
+NON_NOUN_WORDS = {
+    "explain", "explains", "explained", "explaining", "learn", "learns", "learned",
+    "create", "creates", "created", "creating", "work", "works", "worked", "working",
+    "build", "builds", "built", "building", "run", "runs", "running", "write",
+    "writes", "written", "writing", "read", "reads", "reading", "help", "helps",
+    "helped", "helping", "allow", "allows", "allowed", "allowing", "provide",
+    "provides", "provided", "providing", "include", "includes", "included",
+    "contain", "contains", "contained", "become", "becomes", "becoming", "remain",
+    "remains", "remained", "exist", "exists", "existed", "require", "requires",
+    "required", "enable", "enables", "enabled", "perform", "performs", "performed",
+    "focus", "focuses", "focused", "discuss", "discusses", "discussed",
+    "mention", "mentions", "mentioned", "quickly", "clearly", "easily", "usually",
+    "directly", "properly", "typically", "commonly", "actually", "basically",
+    "correctly", "effectively", "specifically", "generally", "important", "useful",
+    "possible", "necessary", "available", "different", "similar", "previous",
+    "cool", "awesome", "amazing", "interesting", "quick", "fast", "slow", "bad",
+    "worse", "worst", "best", "better", "old", "high", "low", "long", "short",
+    "main", "real", "true", "false", "able", "ready", "fine", "funny", "weird",
+}
+
+ACRONYM_TOKENS = {
+    "ai", "ml", "nlp", "cnn", "rnn", "lstm", "gpt", "llm", "llms", "sql",
+    "api", "apis", "url", "urls", "cpu", "gpu", "ram", "rom", "os", "io",
+    "oop", "dfs", "bfs", "dp", "http", "https", "html", "css", "json", "xml",
+    "pdf", "ui", "ux", "id", "ids", "ide", "sdk", "cli", "rest", "db",
+}
+
+INTRO_OUTRO_PATTERNS = [
+    r"\bwelcome(?:\s+back)?(?:\s+(?:to|everyone))?\b",
+    r"\bhello\s+everyone\b",
+    r"\b(?:hi|hey)\s+(?:guys|everyone|all|folks|friends)\b",
+    r"\bmy\s+name\s+is\b",
+    r"\bbefore\s+we\s+(?:start|begin|get\s+started|dive\s+in)\b",
+    r"\blike\s+and\s+(?:subscribe|share)\b",
+    r"\bdon'?t\s+forget\s+to\s+subscribe\b",
+    r"\bhit\s+(?:the\s+)?bell\b",
+    r"\bhit\s+(?:that\s+)?subscribe\b",
+    r"\bsubscribe\s+(?:to\s+(?:my|our|the)\s+channel|now|button)?\b",
+    r"\bcomment\s+(?:down\s+)?below\b",
+    r"\b(?:this\s+video\s+is\s+)?sponsored\s+by\b",
+    r"\bsponsor(?:ed|ship)?\b",
+    r"\blink(?:s)?\s+in\s+(?:the\s+)?description\b",
+    r"\bcheck\s+out\s+(?:my|our)\s+channel\b",
+    r"\bfollow\s+me\b",
+    r"\bthanks\s+for\s+watching\b",
+    r"\bthank\s+you\s+for\s+watching\b",
+    r"\bsee\s+you\s+in\s+(?:the\s+)?next\s+video\b",
+    r"\bthat'?s\s+all\s+for\s+today\b",
+    r"\bgoodbye\b",
+    r"\bbye\s*(?:everyone|guys|all)?\b",
+]
+
+META_TOPIC_RE = re.compile(
+    r"("
+    r"\bwelcome\b|"
+    r"\bsubscribe\b|"
+    r"\bthanks\s+for\s+watching\b|"
+    r"\bthank\s+you\s+for\s+watching\b|"
+    r"\b(?:my|our|this|youtube)\s+channel\b|"
+    r"\bsponsor(?:ed|ship)?\b|"
+    r"\bnext\s+video\b|"
+    r"\blike\s+and\s+(?:share|subscribe)\b|"
+    r"\bhit\s+(?:the\s+)?bell\b|"
+    r"\bcomment\s+(?:down\s+)?below\b|"
+    r"\bfollow\s+me\b|"
+    r"\blink(?:s)?\s+in\s+(?:the\s+)?description\b|"
+    r"\bsee\s+you\s+(?:in\s+the\s+next|next\s+time)\b|"
+    r"\bsign[\s-]?off\b|"
+    r"\boutro\b|"
+    r"\bagenda\b|"
+    r"\b(?:speaker|channel|video)\s+introduction\b|"
+    r"\bintroduction\s+to\s+(?:the|this|my|our)\s+(?:channel|video|lecture)\b|"
+    r"\b(?:in\s+this\s+video\s+we\s+will|today\s+we\s+will\s+cover)\b"
+    r")",
+    re.IGNORECASE,
+)
+
+META_EXACT_TITLES = {
+    "welcome", "intro", "outro", "conclusion", "thank you", "thanks",
+    "thanks for watching", "thank you for watching", "subscribe", "like and subscribe",
+    "agenda", "outline", "overview", "summary", "channel introduction",
+    "introduction to the channel", "video introduction", "sponsor", "goodbye", "bye",
+    "next video", "conclusion and thanks", "closing remarks", "wrap up",
+}
+
+LEADING_FILLER_RE = re.compile(
+    r"^(?:"
+    r"(?:so|okay|ok|basically|actually|well|right|yeah|um|uh|anyway|alright|look|now|then|also|and|but|let'?s\s+see)\b[\s,:-]*|"
+    r"(?:in\s+this\s+(?:video|lecture|lesson|tutorial|course)|today)\s*(?:we(?:'ll|\s+will|\s+are\s+going\s+to)?\s+(?:see|look\s+at|cover|discuss|learn|talk\s+about)?[\s,:-]*)?|"
+    r"(?:at\s+first|first|next|then|finally|make\s+sure\s+to|remember\s+to|you\s+can\s+also|now\s+let\s+us)\b[\s,:-]*"
+    r")+",
+    re.IGNORECASE,
+)
+
+
+def clean_key_point_text(text):
+    """Strip conversational filler starters from a key point sentence."""
+    cleaned = str(text or "").strip()
+    cleaned = LEADING_FILLER_RE.sub("", cleaned).strip()
+    if cleaned and cleaned[0].islower():
+        cleaned = cleaned[0].upper() + cleaned[1:]
+    return cleaned
+
+
+def is_meta_text(title_or_text, description=""):
+    """Return True if a title or description is intro/outro/channel chatter rather than teaching content."""
+    clean_title = re.sub(r"[^a-zA-Z0-9\s&]+", " ", (title_or_text or "")).strip().lower()
+    clean_title = re.sub(r"\s+", " ", clean_title)
+    if clean_title in META_EXACT_TITLES:
+        return True
+    combined = f"{title_or_text or ''} {description or ''}"
+    return bool(META_TOPIC_RE.search(combined))
+
+
+def is_intro_outro_segment(text):
+    """Return True if a transcript segment mostly consists of intro/outro meta talk."""
+    raw = (text or "").strip()
+    if not raw:
+        return True
+    lower = raw.lower()
+    if not any(re.search(pat, lower) for pat in INTRO_OUTRO_PATTERNS):
+        return False
+
+    clauses = [c.strip() for c in re.split(r"[.!?;]+", raw) if c.strip()]
+    teaching_words = 0
+    for clause in clauses:
+        cl_lower = clause.lower()
+        if any(re.search(pat, cl_lower) for pat in INTRO_OUTRO_PATTERNS):
+            continue
+        if re.search(r"\b(?:in\s+this\s+video|today\s+we(?:'ll|\s+will)|in\s+this\s+lecture)\b", cl_lower):
+            continue
+        words = [w for w in re.findall(r"[a-zA-Z0-9]{3,}", cl_lower) if w not in STOP_WORDS]
+        teaching_words += len(words)
+
+    return teaching_words < 6
+
+
+def find_content_range(segments):
+    """
+    Return (content_start_sec, content_end_sec) skipping leading intro and trailing outro talk.
+    Scans at most first/last 10% (capped at 5 min) and never trims more than 15% from either end.
+    """
+    if not segments:
+        return 0.0, 0.0
+
+    ordered = sorted(segments, key=lambda s: float(s["start_sec"]))
+    base_start = float(ordered[0]["start_sec"])
+    video_end = max(float(s["end_sec"]) for s in ordered)
+    total_dur = max(0.0, video_end - base_start)
+    if total_dur <= 0:
+        return round(base_start, 2), round(video_end, 2)
+
+    inspect_window = min(total_dur * 0.10, 300.0)
+    max_trim = total_dur * 0.15
+    max_start = base_start + max_trim
+    min_end = video_end - max_trim
+
+    content_start = base_start
+    for seg in ordered:
+        s_start = float(seg["start_sec"])
+        s_end = float(seg["end_sec"])
+        if s_start >= base_start + inspect_window or content_start >= max_start:
+            break
+        if is_intro_outro_segment(seg.get("text", "")):
+            content_start = min(s_end, max_start)
+        else:
+            break
+
+    content_end = video_end
+    for seg in reversed(ordered):
+        s_start = float(seg["start_sec"])
+        s_end = float(seg["end_sec"])
+        if s_end <= video_end - inspect_window or content_end <= min_end:
+            break
+        if s_start <= content_start:
+            break
+        if is_intro_outro_segment(seg.get("text", "")):
+            candidate_end = max(s_start, min_end)
+            if candidate_end > content_start:
+                content_end = candidate_end
+        else:
+            break
+
+    if content_end <= content_start:
+        return round(base_start, 2), round(video_end, 2)
+    return round(content_start, 2), round(content_end, 2)
 
 DISCARD_PATTERNS = [
     r"(?i)^(let\'s wait|minimize|advanced options|click close|click save|the file is visible|click open)\.?$",
@@ -1506,9 +1732,573 @@ def generate_accurate_summary(transcript, target_sentences=None):
     return full_summary, key_points
 
 
-def extract_accurate_key_points(transcript_or_sentences, scored=None, count=5, concepts=None):
-    """Extract exactly 5 clean, distinct, and high-impact educational takeaways from actual content."""
+def _format_mm_ss(seconds):
+    """Format seconds as MM:SS or H:MM:SS for UI/export consistency."""
+    if seconds is None:
+        return ""
+    total = max(0, int(round(float(seconds))))
+    mins, secs = divmod(total, 60)
+    hours, mins = divmod(mins, 60)
+    if hours > 0:
+        return f"{hours:02d}:{mins:02d}:{secs:02d}"
+    return f"{mins:02d}:{secs:02d}"
 
+
+def _singularize_word(word):
+    """Normalize common English plurals cleanly for topic deduplication."""
+    w = word.lower().strip()
+    if len(w) <= 3:
+        return w
+    if w.endswith("ies") and len(w) > 4:
+        return w[:-3] + "y"
+    if w.endswith("es") and len(w) > 4 and w[-3] in ("s", "x", "z", "h"):
+        return w[:-2]
+    if w.endswith("s") and not w.endswith(("ss", "is", "us", "as")):
+        return w[:-1]
+    return w
+
+
+def _format_topic_title(phrase):
+    """Format a candidate phrase in Title Case while preserving acronyms."""
+    words = phrase.split()
+    minor = {"of", "to", "in", "for", "and", "or", "on", "at", "with", "the", "a", "an"}
+    formatted = []
+    for idx, word in enumerate(words):
+        low = word.lower()
+        if low in ACRONYM_TOKENS:
+            formatted.append(low.upper())
+        elif idx > 0 and low in minor:
+            formatted.append(low)
+        else:
+            formatted.append(word[:1].upper() + word[1:].lower())
+    return " ".join(formatted)
+
+
+def _extract_speaker_names(segments):
+    """Detect probable speaker names from intro self-introductions so they never become topics."""
+    names = set()
+    not_names = STOP_WORDS | NON_NOUN_WORDS | {
+        "teacher", "instructor", "professor", "engineer", "developer", "student", "back",
+    }
+    patterns = [
+        r"\bmy\s+name\s+is\s+([A-Za-z]{2,}(?:\s+[A-Za-z]{2,})?)",
+        r"\bthis\s+is\s+([A-Za-z]{2,})\s+(?:speaking|here|welcoming)",
+        r"\bi(?:'m|\s+am)\s+([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})?)",
+    ]
+    sample_segs = segments[:max(3, len(segments) // 4)]
+    for seg in sample_segs:
+        txt = seg.get("text") or ""
+        for pat in patterns:
+            flags = re.IGNORECASE if "name" in pat or "this" in pat else 0
+            for m in re.finditer(pat, txt, flags):
+                for tok in re.findall(r"[a-zA-Z]+", m.group(1)):
+                    low = tok.lower()
+                    if low not in not_names and len(low) >= 2:
+                        names.add(low)
+    return names
+
+
+def _segments_to_trimmed_list(segments, raw_transcript="", content_range=None):
+    """Resolve content bounds and return (c_start, c_end, trimmed_segments, trimmed_text)."""
+    ordered = sorted(segments or [], key=lambda s: float(s["start_sec"])) if segments else []
+    if not ordered and raw_transcript and raw_transcript.strip():
+        sents = normalize_and_segment(raw_transcript)
+        ordered = [
+            {"start_sec": float(i * 10), "end_sec": float((i + 1) * 10), "text": s}
+            for i, s in enumerate(sents) if s.strip()
+        ]
+    if not ordered:
+        return 0.0, 0.0, [], ""
+
+    if content_range and len(content_range) == 2 and content_range[0] is not None and content_range[1] is not None:
+        c_start, c_end = float(content_range[0]), float(content_range[1])
+    else:
+        c_start, c_end = find_content_range(ordered)
+
+    trimmed = [
+        s for s in ordered
+        if ((float(s["start_sec"]) + float(s["end_sec"])) / 2.0) >= c_start - 0.01
+        and ((float(s["start_sec"]) + float(s["end_sec"])) / 2.0) <= c_end + 0.01
+    ]
+    if not trimmed:
+        trimmed = ordered
+    trimmed_text = " ".join((s.get("text") or "").strip() for s in trimmed if (s.get("text") or "").strip())
+    return round(c_start, 2), round(c_end, 2), trimmed, trimmed_text
+
+
+def _supporting_description_from_segment(segments, seg_idx, phrase):
+    """Build a crisp 1-2 sentence description anchored at seg_idx without intro/outro chatter."""
+    base_txt = (segments[seg_idx].get("text") or "").strip()
+    sents = [clean_statement(s) for s in normalize_and_segment(base_txt) if s.strip()]
+    chosen = ""
+    phrase_low = phrase.lower()
+    for s in sents:
+        if phrase_low in s.lower() and not is_intro_outro_segment(s):
+            chosen = s
+            break
+    if not chosen and sents:
+        for s in sents:
+            if not is_intro_outro_segment(s):
+                chosen = s
+                break
+    if not chosen:
+        chosen = clean_statement(base_txt)
+    if len(chosen) < 40 and seg_idx + 1 < len(segments):
+        next_txt = clean_statement((segments[seg_idx + 1].get("text") or "").strip())
+        if next_txt and not is_intro_outro_segment(next_txt):
+            chosen = f"{chosen.rstrip('.')} {next_txt}".strip()
+    if chosen and not chosen.endswith((".", "!", "?")):
+        chosen += "."
+    return chosen
+
+
+def extract_candidate_topics(segments, raw_transcript="", content_range=None):
+    """
+    Generate up to 12 ranked multi-word / domain-term candidate topics offline from
+    trimmed transcript segments using 6-segment TF-IDF windows, definition bonuses,
+    cross-part repetition, and near-duplicate merging.
+    """
+    c_start, c_end, trimmed, trimmed_text = _segments_to_trimmed_list(
+        segments, raw_transcript=raw_transcript, content_range=content_range
+    )
+    if not trimmed or not trimmed_text.strip():
+        return []
+
+    speaker_names = _extract_speaker_names(segments or trimmed)
+
+    # Build windows of ~6 segments (or split single long segment into sentence windows)
+    win_units = []
+    if len(trimmed) >= 6:
+        for i in range(0, len(trimmed), 6):
+            win_units.append(trimmed[i:i + 6])
+    else:
+        for s in trimmed:
+            txt = (s.get("text") or "").strip()
+            sents = normalize_and_segment(txt) if txt else []
+            if len(sents) > 1 and len(trimmed) <= 2:
+                per = max(1, (float(s["end_sec"]) - float(s["start_sec"])) / len(sents))
+                for idx, sent in enumerate(sents):
+                    st = float(s["start_sec"]) + idx * per
+                    win_units.append([{"start_sec": st, "end_sec": st + per, "text": sent}])
+            else:
+                win_units.append([s])
+
+    num_windows = max(1, len(win_units))
+    num_segs = len(trimmed)
+
+    win_counts = [Counter() for _ in range(num_windows)]
+    total_counts = Counter()
+    phrase_def_hits = Counter()
+    phrase_seg_indices = {}
+    phrase_first_def_seg = {}
+    seg_to_win = {}
+
+    for w_idx, unit in enumerate(win_units):
+        for seg in unit:
+            for s_idx, orig_seg in enumerate(trimmed):
+                if orig_seg is seg and s_idx not in seg_to_win:
+                    seg_to_win[s_idx] = w_idx
+
+    internal_connectors = {"of", "in", "to", "for", "and", "on", "with"}
+
+    # Scan each trimmed segment for 1-to-3 word phrases within clause boundaries
+    for s_idx, seg in enumerate(trimmed):
+        seg_text = (seg.get("text") or "").strip()
+        if not seg_text or is_intro_outro_segment(seg_text):
+            continue
+        w_idx = seg_to_win.get(s_idx, min(num_windows - 1, (s_idx * num_windows) // max(1, num_segs)))
+
+        clauses = re.split(r"[,.;:!?()\[\]\"']+", seg_text)
+        seen_in_seg = set()
+        for clause in clauses:
+            raw_tokens = re.findall(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)?", clause.lower())
+            if not raw_tokens:
+                continue
+            for n in (1, 2, 3):
+                for i in range(0, len(raw_tokens) - n + 1):
+                    words = raw_tokens[i:i + n]
+                    # Phrase must not start or end with a stop word
+                    if words[0] in STOP_WORDS or words[-1] in STOP_WORDS:
+                        continue
+                    if n == 2 and (words[1] in STOP_WORDS or words[0] in STOP_WORDS):
+                        continue
+                    if n == 3 and words[1] in STOP_WORDS and words[1] not in internal_connectors:
+                        continue
+                    # Reject numbers or detected speaker names
+                    if any(w.isdigit() or len(w) < 2 or w in speaker_names for w in words):
+                        continue
+                    # Must contain at least one noun-like word of 4+ letters
+                    has_noun_anchor = any(
+                        len(w) >= 4
+                        and w not in STOP_WORDS
+                        and w not in NON_NOUN_WORDS
+                        and not w.isdigit()
+                        for w in words
+                    )
+                    if not has_noun_anchor:
+                        continue
+                    if n == 1:
+                        w0 = words[0]
+                        if w0 in GENERIC_TITLES or w0 in NON_NOUN_WORDS or len(w0) < 4:
+                            continue
+
+                    phrase = " ".join(words)
+                    if phrase in GENERIC_TITLES or is_meta_text(phrase):
+                        continue
+
+                    win_counts[w_idx][phrase] += 1
+                    total_counts[phrase] += 1
+                    phrase_seg_indices.setdefault(phrase, []).append(s_idx)
+
+                    if phrase not in seen_in_seg:
+                        seen_in_seg.add(phrase)
+                        pat = (
+                            r"\b(?:"
+                            + re.escape(phrase) + r"\s+(?:is|are|refers?\s+to|means|represents)\b|"
+                            + r"(?:called|known\s+as|we\s+define|defined\s+as)\s+" + re.escape(phrase)
+                            + r"\b)"
+                        )
+                        if re.search(pat, seg_text.lower()):
+                            phrase_def_hits[phrase] += 1
+                            if phrase not in phrase_first_def_seg:
+                                phrase_first_def_seg[phrase] = s_idx
+
+    if not total_counts:
+        return []
+
+    raw_scored = []
+    for phrase, tf in total_counts.items():
+        word_count = len(phrase.split())
+        def_hits = phrase_def_hits.get(phrase, 0)
+        # An unrepeated 1-word mention without a definition pattern is conversational noise, not a topic
+        if word_count == 1 and tf < 2 and def_hits == 0:
+            continue
+        df = sum(1 for wc in win_counts if wc[phrase] > 0)
+        idf = math.log((1.0 + num_windows) / (1.0 + df)) + 1.0
+        tfidf = (1.0 + math.log(max(1, tf))) * idf
+
+        seg_ids = phrase_seg_indices.get(phrase, [])
+        parts = {(idx * 3) // max(1, num_segs) for idx in seg_ids}
+        part_bonus = 1.6 * (len(parts) - 1) if len(parts) >= 2 else 0.0
+        def_bonus = 2.6 * min(2, def_hits)
+
+        length_mult = 1.0 if word_count == 1 else (1.55 if word_count == 2 else 1.72)
+
+        score = (tfidf + def_bonus + part_bonus) * length_mult
+        raw_scored.append({
+            "phrase": phrase,
+            "words": phrase.split(),
+            "canon": tuple(_singularize_word(w) for w in phrase.split() if w not in STOP_WORDS),
+            "tf": tf,
+            "score": score,
+            "seg_ids": seg_ids,
+        })
+
+    # Merge exact singular/plural variants first
+    canon_best = {}
+    for item in raw_scored:
+        key = item["canon"]
+        if not key:
+            continue
+        prev = canon_best.get(key)
+        if prev is None or item["score"] > prev["score"]:
+            canon_best[key] = item
+
+    sorted_items = sorted(canon_best.values(), key=lambda x: x["score"], reverse=True)
+
+    # Merge subsumed sub-phrases and near-duplicates
+    kept_items = []
+    for item in sorted_items:
+        p_words = set(item["canon"])
+        merged = False
+        for existing in kept_items:
+            e_words = set(existing["canon"])
+            if p_words <= e_words or e_words <= p_words:
+                # Prefer multi-word stronger phrase; absorb subsumed single words
+                merged = True
+                break
+            overlap = len(p_words & e_words) / max(1, min(len(p_words), len(e_words)))
+            if overlap >= 0.67:
+                merged = True
+                break
+        if not merged:
+            kept_items.append(item)
+
+    # Re-sort with multi-word preference so multi-word phrases precede single words when close
+    kept_items.sort(key=lambda x: (1 if len(x["words"]) >= 2 else 0, x["score"]), reverse=True)
+
+    # Extract supporting sentences, timestamps, and co-occurring key terms for top 12
+    candidates = []
+    for rank_idx, item in enumerate(kept_items[:12]):
+        phrase = item["phrase"]
+        seg_ids = sorted(set(item["seg_ids"]))
+        first_seg_idx = phrase_first_def_seg.get(phrase, seg_ids[0] if seg_ids else 0)
+        ts_sec = round(float(trimmed[first_seg_idx]["start_sec"]), 2)
+        supporting = _supporting_description_from_segment(trimmed, first_seg_idx, phrase)
+
+        # Collect 2-4 co-occurring non-stop terms from matching segments
+        phrase_token_set = set(item["canon"])
+        co_counts = Counter()
+        for sid in seg_ids:
+            seg_toks = re.findall(r"[A-Za-z0-9]{4,}", (trimmed[sid].get("text") or "").lower())
+            for tok in seg_toks:
+                if tok in STOP_WORDS or tok in NON_NOUN_WORDS or tok.isdigit():
+                    continue
+                if _singularize_word(tok) in phrase_token_set:
+                    continue
+                co_counts[tok] += 1
+        key_terms = [_format_topic_title(w) for w, _ in co_counts.most_common(4)]
+        if len(key_terms) < 2:
+            key_terms = [_format_topic_title(w) for w in item["words"] if w not in STOP_WORDS][:3]
+
+        candidates.append({
+            "title": _format_topic_title(phrase),
+            "description": supporting,
+            "supporting_sentence": supporting,
+            "key_terms": key_terms[:4],
+            "timestamp_sec": ts_sec,
+            "timestamp": _format_mm_ss(ts_sec),
+            "importance": "core" if rank_idx < 4 else "supporting",
+            "score": round(item["score"], 3),
+        })
+
+    return candidates
+
+
+def _is_valid_intro_subject(title_lower):
+    """Allow 'Introduction to X' / 'Overview of X' only when X has real subject words."""
+    m = re.match(r"^(?:an?\s+)?(?:introduction|overview)\s+(?:to|of)\s+(.+)$", title_lower)
+    if not m:
+        return False
+    subj_words = [
+        w for w in re.findall(r"[a-zA-Z0-9]+", m.group(1))
+        if w not in STOP_WORDS and w not in GENERIC_TITLES
+    ]
+    return len(subj_words) >= 1 and not is_meta_text(m.group(1))
+
+
+def clean_key_points(key_points, trimmed_text="", content_start_sec=None, content_end_sec=None):
+    """Strip conversational filler starters and filter intro/outro/out-of-range key points."""
+    if not key_points:
+        return []
+
+    kept = []
+    seen = set()
+    for kp in key_points:
+        if isinstance(kp, dict):
+            is_teach = kp.get("is_teaching_content")
+            if is_teach is False or str(is_teach).lower() == "false":
+                continue
+            raw_text = str(kp.get("text") or kp.get("point") or "").strip()
+            ts = kp.get("timestamp_sec")
+        else:
+            raw_text = str(kp or "").strip()
+            ts = None
+
+        text = clean_key_point_text(raw_text)
+        if not text or len(text) < 15:
+            continue
+        if is_meta_text(text) or is_intro_outro_segment(text):
+            continue
+        if ts is not None and content_start_sec is not None and content_end_sec is not None:
+            if float(content_end_sec) > float(content_start_sec):
+                if float(ts) < float(content_start_sec) - 0.05 or float(ts) > float(content_end_sec) + 0.05:
+                    continue
+
+        non_stop = [w for w in tokenize(text) if w not in STOP_WORDS]
+        if len(non_stop) < 3:
+            continue
+        dedup_key = frozenset(_singularize_word(w) for w in non_stop[:6])
+        if dedup_key in seen:
+            continue
+        seen.add(dedup_key)
+
+        if isinstance(kp, dict):
+            item = dict(kp)
+            item["text"] = text
+            item.pop("is_teaching_content", None)
+            kept.append(item)
+        else:
+            kept.append({"text": text, "timestamp_sec": ts})
+
+    return kept
+
+
+def clean_topics(topics, segments=None, content_range=None, raw_transcript=""):
+    """
+    Validate, clean, deduplicate, sort, and (if fewer than 3 valid items remain) backfill
+    teaching topics from local candidates so no stop words, filler, generic titles, or junk appear.
+    """
+    c_start, c_end, trimmed, trimmed_text = _segments_to_trimmed_list(
+        segments, raw_transcript=raw_transcript, content_range=content_range
+    )
+
+    trimmed_tokens = set(re.findall(r"[a-zA-Z0-9]+", trimmed_text.lower()))
+    trimmed_stems = {_singularize_word(t) for t in trimmed_tokens}
+    speaker_names = _extract_speaker_names(segments or trimmed)
+
+    candidates = []
+    if not topics or len(topics) < 3:
+        candidates = extract_candidate_topics(trimmed, raw_transcript=trimmed_text, content_range=(c_start, c_end))
+
+    def _validate_single(raw_item):
+        if not isinstance(raw_item, dict):
+            return None
+        is_teach = raw_item.get("is_teaching_content")
+        if is_teach is False or str(is_teach).lower() == "false":
+            return None
+
+        title = re.sub(r"\s+", " ", str(raw_item.get("title") or "").strip()).strip(" :-.,")
+        desc = re.sub(r"\s+", " ", str(raw_item.get("description") or "").strip())
+        if not title:
+            return None
+
+        title_lower = title.lower()
+        words = re.findall(r"[A-Za-z0-9]+", title_lower)
+        if not words:
+            return None
+
+        # Block pure stop words / single word < 4 chars / non-noun alone / speaker names
+        if title_lower in STOP_WORDS:
+            return None
+        if all(w in STOP_WORDS for w in words):
+            return None
+        if len(words) == 1 and (
+            len(words[0]) < 4
+            or words[0] in STOP_WORDS
+            or words[0] in NON_NOUN_WORDS
+            or words[0] in speaker_names
+            or words[0].isdigit()
+        ):
+            return None
+
+        # Block generic titles alone unless "Introduction to <real subject>" / "Overview of <real subject>"
+        if not _is_valid_intro_subject(title_lower):
+            if title_lower in GENERIC_TITLES:
+                return None
+            if len(words) == 1 and words[0] in GENERIC_TITLES:
+                return None
+            if all(w in GENERIC_TITLES or w in STOP_WORDS for w in words):
+                return None
+
+        if is_meta_text(title, desc) or is_intro_outro_segment(desc):
+            return None
+
+        # Timestamp bounds check when content range is meaningful
+        ts = raw_item.get("timestamp_sec")
+        if ts is not None:
+            try:
+                ts_val = float(ts)
+            except (TypeError, ValueError):
+                ts_val = None
+        else:
+            ts_val = None
+
+        if ts_val is not None and c_end > c_start:
+            if ts_val < c_start - 0.05 or ts_val > c_end + 0.05:
+                return None
+
+        # Title words (excluding stop words & valid Intro/Overview prefix) must ground in trimmed text
+        check_phrase = title_lower
+        if _is_valid_intro_subject(title_lower):
+            check_phrase = re.sub(r"^(?:an?\s+)?(?:introduction|overview)\s+(?:to|of)\s+", "", title_lower)
+        content_words = [w for w in re.findall(r"[a-zA-Z0-9]+", check_phrase) if w not in STOP_WORDS]
+        if trimmed_tokens and content_words:
+            grounded = all(
+                (w in trimmed_tokens)
+                or (_singularize_word(w) in trimmed_stems)
+                or (len(w) >= 5 and w in trimmed_text.lower())
+                for w in content_words
+            )
+            if not grounded:
+                return None
+
+        # Description must be present and substantive (>= 25 chars and not about video itself)
+        if not desc or len(desc) < 25:
+            return None
+
+        # Match timestamp if missing from trimmed segments
+        if ts_val is None and trimmed:
+            best_seg = trimmed[0]
+            best_hits = -1
+            for seg in trimmed:
+                seg_low = (seg.get("text") or "").lower()
+                hits = sum(1 for w in content_words if w in seg_low or _singularize_word(w) in seg_low)
+                if hits > best_hits:
+                    best_hits = hits
+                    best_seg = seg
+            ts_val = round(float(best_seg["start_sec"]), 2)
+
+        raw_terms = raw_item.get("key_terms") or []
+        if isinstance(raw_terms, str):
+            raw_terms = [t.strip() for t in raw_terms.split(",") if t.strip()]
+        clean_terms = []
+        for kt in raw_terms:
+            kt_str = str(kt).strip()
+            kt_words = [w for w in re.findall(r"[a-zA-Z0-9]+", kt_str.lower()) if w not in STOP_WORDS]
+            if kt_words and len(kt_str) >= 3 and kt_str.lower() not in GENERIC_TITLES:
+                if kt_str not in clean_terms:
+                    clean_terms.append(kt_str)
+        if len(clean_terms) < 2:
+            for cw in content_words:
+                tc = _format_topic_title(cw)
+                if tc not in clean_terms:
+                    clean_terms.append(tc)
+
+        importance = str(raw_item.get("importance") or "").strip().lower()
+        if importance not in ("core", "supporting"):
+            importance = "core"
+
+        cleaned = dict(raw_item)
+        cleaned["title"] = title
+        cleaned["description"] = desc
+        cleaned["key_terms"] = clean_terms[:4]
+        cleaned["timestamp_sec"] = round(float(ts_val), 2) if ts_val is not None else 0.0
+        cleaned["timestamp"] = raw_item.get("timestamp") or _format_mm_ss(cleaned["timestamp_sec"])
+        cleaned["importance"] = importance
+        cleaned.pop("is_teaching_content", None)
+        cleaned.pop("score", None)
+        return cleaned
+
+    deduped = {}
+    for item in (topics or []):
+        valid = _validate_single(item)
+        if not valid:
+            continue
+        words = re.findall(r"[a-zA-Z0-9]+", valid["title"].lower())
+        key_words = frozenset(_singularize_word(w) for w in words if w not in STOP_WORDS)
+        if not key_words:
+            continue
+        prev = deduped.get(key_words)
+        if prev is None or len(valid["description"]) > len(prev["description"]):
+            deduped[key_words] = valid
+
+    # Fill up to 3 topics using local candidate extractor if fewer than 3 valid topics remain
+    if len(deduped) < 3 and trimmed_text.strip():
+        if not candidates:
+            candidates = extract_candidate_topics(trimmed, raw_transcript=trimmed_text, content_range=(c_start, c_end))
+        if candidates:
+            print(f"[!] Warning: only {len(deduped)} valid topic(s) passed filter; filling up to 3 from local candidates.")
+            # Prefer multi-word candidates first when backfilling
+            ordered_cands = sorted(candidates, key=lambda c: (len(c["title"].split()) >= 2, c.get("score", 0)), reverse=True)
+            for cand in ordered_cands:
+                if len(deduped) >= 3:
+                    break
+                valid_cand = _validate_single(cand)
+                if not valid_cand:
+                    continue
+                words = re.findall(r"[a-zA-Z0-9]+", valid_cand["title"].lower())
+                key_words = frozenset(_singularize_word(w) for w in words if w not in STOP_WORDS)
+                if key_words and key_words not in deduped:
+                    deduped[key_words] = valid_cand
+
+    result = list(deduped.values())
+    result.sort(key=lambda t: float(t.get("timestamp_sec") if t.get("timestamp_sec") is not None else 0.0))
+    return result
+
+
+def extract_accurate_key_points(transcript_or_sentences, scored=None, count=5, concepts=None):
+    """Extract up to `count` clean, distinct educational key points without filler starters."""
     sentences = transcript_or_sentences if isinstance(transcript_or_sentences, list) else normalize_and_segment(transcript_or_sentences)
     cleaned_sents = [clean_statement(s) for s in sentences if len(s.strip().split()) >= 3]
     if not cleaned_sents:
@@ -1517,86 +2307,71 @@ def extract_accurate_key_points(transcript_or_sentences, scored=None, count=5, c
     if scored is None:
         scored = compute_tf_isf_scores(cleaned_sents)
 
-    top_sents = maximal_marginal_relevance(scored, target_count=min(count * 2, len(cleaned_sents)), diversity_lambda=0.6)
+    top_sents = maximal_marginal_relevance(scored, target_count=min(count * 3, len(cleaned_sents)), diversity_lambda=0.6)
 
     key_points = []
     seen = set()
 
-    for s in top_sents:
-        clean = clean_statement(s)
-        clean = re.sub(r'^(at first|first|next|then|finally|make sure to|remember to|you can also|now let us)\s+', '', clean, flags=re.I).strip()
-        if clean and len(clean.split()) >= 4:
-            clean = clean[0].upper() + clean[1:]
-            if not clean.endswith('.'):
-                clean += '.'
-            tokens = frozenset(tokenize(clean)[:5])
-            if tokens not in seen:
-                seen.add(tokens)
-                key_points.append(clean)
+    for s in top_sents + cleaned_sents:
+        clean = clean_key_point_text(clean_statement(s))
+        if not clean or len(clean.split()) < 4 or is_meta_text(clean) or is_intro_outro_segment(clean):
+            continue
+        if not clean.endswith((".", "!", "?")):
+            clean += "."
+        non_stop = [w for w in tokenize(clean) if w not in STOP_WORDS]
+        if len(non_stop) < 3:
+            continue
+        tokens = frozenset(_singularize_word(w) for w in non_stop[:5])
+        if tokens not in seen:
+            seen.add(tokens)
+            key_points.append(clean)
         if len(key_points) >= count:
             break
-
-    if len(key_points) < count:
-        for s in cleaned_sents:
-            cs = clean_statement(s)
-            if cs and cs not in key_points and len(cs.split()) >= 4:
-                key_points.append(cs)
-            if len(key_points) >= count:
-                break
 
     return key_points[:count]
 
 
-def extract_accurate_topics(transcript, target_count=15):
+def extract_accurate_topics(transcript, target_count=8, segments=None, content_range=None):
     """
-    Extract meaningful concept topics with clean titles and clear educational descriptions
-    derived from the actual video content.
+    Offline fallback topic extractor built on candidate phrase extraction + clean_topics()
+    so single stop words, fillers, and generic titles are never emitted.
     """
-    # For visual/OCR transcripts, use the visual concept parser
-    if re.search(r'\[\d{2}:\d{2}(?::\d{2})?\]\s*On-Screen', transcript):
+    if not transcript and not segments:
+        return []
+
+    if transcript and re.search(r'\[\d{2}:\d{2}(?::\d{2})?\]\s*On-Screen', transcript):
         result = _summarize_visual_transcript(transcript)
         if result and len(result) >= 3 and result[2]:
-            return result[2][:max(target_count, len(result[2]))]
+            c_start, c_end, trimmed, trimmed_text = _segments_to_trimmed_list(
+                segments, raw_transcript=transcript, content_range=content_range
+            )
+            cleaned = clean_topics(result[2], segments=trimmed, content_range=(c_start, c_end), raw_transcript=trimmed_text or transcript)
+            if cleaned:
+                return cleaned[:target_count]
 
-    sentences = normalize_and_segment(transcript)
-    if not sentences:
+    c_start, c_end, trimmed, trimmed_text = _segments_to_trimmed_list(
+        segments, raw_transcript=transcript, content_range=content_range
+    )
+    if not trimmed_text.strip():
         return []
 
-    cleaned_sents = [clean_statement(s) for s in sentences if len(s.strip().split()) >= 3]
-    if not cleaned_sents:
-        return []
+    duration_sec = max(0.0, c_end - c_start)
+    if duration_sec >= 3600:
+        cap = min(10, max(6, target_count))
+    elif duration_sec >= 300:
+        cap = min(8, max(5, target_count))
+    else:
+        cap = min(6, max(3, target_count))
 
-    scored = compute_tf_isf_scores(cleaned_sents)
-    top_sents = maximal_marginal_relevance(scored, target_count=min(target_count * 3, len(cleaned_sents)), diversity_lambda=0.55)
-
-    topics = []
-    used_titles = set()
-
-    for s in top_sents:
-        func_match = re.match(r'^([a-zA-Z0-9_]+\(\))\s*(.*)', s)
-        if func_match:
-            fn_name = func_match.group(1)
-            desc_part = func_match.group(2).strip()
-            title = f"{fn_name} Function"
-            desc = f"{fn_name} {desc_part}" if desc_part else s
-        else:
-            tokens = [w for w in tokenize(s) if w not in STOPWORDS and len(w) > 2]
-            if not tokens:
-                continue
-            title = " ".join(tokens[:min(3, len(tokens))]).title()
-            desc = s
-
-        if title not in used_titles and len(title) > 3:
-            used_titles.add(title)
-            topics.append({
-                "title": title,
-                "description": desc
-            })
-
-        if len(topics) >= target_count:
-            break
-
-    return topics[:target_count]
+    candidates = extract_candidate_topics(trimmed, raw_transcript=trimmed_text, content_range=(c_start, c_end))
+    # Prioritize multi-word noun phrases cleanly in offline fallback
+    ordered_cands = sorted(
+        candidates,
+        key=lambda c: (1 if len(c["title"].split()) >= 2 else 0, c.get("score", 0.0)),
+        reverse=True,
+    )
+    cleaned = clean_topics(ordered_cands[:cap], segments=trimmed, content_range=(c_start, c_end), raw_transcript=trimmed_text)
+    return cleaned[:cap]
 
 
 def generate_accurate_quiz(transcript, count=5):

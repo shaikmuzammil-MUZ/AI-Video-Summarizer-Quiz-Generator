@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}Generate Quiz — AI Summarizer{% endblock %}
+{% block title %}Generate Quiz | {{ app_name }}{% endblock %}
 
 {% block content %}
 <section class="page-section">
@@ -12,16 +12,17 @@
 
         <div class="quiz-setup-card">
             <form action="{{ url_for('quiz', video_id=video.id) }}" method="POST">
-                <!-- Difficulty Selection -->
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
                 <div class="form-group">
                     <label class="form-label">
-                        <i class="fas fa-signal"></i> Difficulty Level
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        Difficulty Level
                     </label>
                     <div class="difficulty-options">
                         <label class="difficulty-option">
                             <input type="radio" name="difficulty" value="easy">
                             <div class="difficulty-card">
-                                <span class="difficulty-emoji">🟢</span>
                                 <span class="difficulty-name">Easy</span>
                                 <span class="difficulty-desc">Basic recall</span>
                             </div>
@@ -29,7 +30,6 @@
                         <label class="difficulty-option">
                             <input type="radio" name="difficulty" value="medium" checked>
                             <div class="difficulty-card">
-                                <span class="difficulty-emoji">🟡</span>
                                 <span class="difficulty-name">Medium</span>
                                 <span class="difficulty-desc">Conceptual</span>
                             </div>
@@ -37,7 +37,6 @@
                         <label class="difficulty-option">
                             <input type="radio" name="difficulty" value="hard">
                             <div class="difficulty-card">
-                                <span class="difficulty-emoji">🔴</span>
                                 <span class="difficulty-name">Hard</span>
                                 <span class="difficulty-desc">Analytical</span>
                             </div>
@@ -45,10 +44,10 @@
                     </div>
                 </div>
 
-                <!-- Number of Questions -->
                 <div class="form-group">
                     <label class="form-label">
-                        <i class="fas fa-list-ol"></i> Number of Questions
+                        <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                        Number of Questions
                     </label>
                     <div class="count-options">
                         <label class="count-option">
@@ -71,14 +70,18 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-lg btn-full">
-                    <i class="fas fa-play"></i> Start Quiz
+                    <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    Start Quiz
                 </button>
             </form>
         </div>
 
-        <a href="{{ url_for('result', video_id=video.id) }}" class="btn btn-outline btn-center">
-            <i class="fas fa-arrow-left"></i> Back to Results
-        </a>
+        <div style="margin-top: var(--space-4);">
+            <a href="{{ url_for('result', video_id=video.id) }}" class="btn btn-outline btn-center">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Back to Results
+            </a>
+        </div>
     </div>
 </section>
 {% endblock %}

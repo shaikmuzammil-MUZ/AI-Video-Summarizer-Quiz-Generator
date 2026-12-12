@@ -1,121 +1,170 @@
 {% extends "base.html" %}
 
-{% block title %}Quiz Results — AI Summarizer{% endblock %}
+{% block title %}Quiz Results | {{ app_name }}{% endblock %}
 
 {% block content %}
 <section class="page-section">
     <div class="container container-sm">
-        <!-- Score Card -->
+        {% set correct_pct = (score / total * 100) if total else 0 %}
+        {% set wrong_pct = ((total - score) / total * 100) if total else 0 %}
+
         <div class="score-hero">
-            <div class="score-circle {% if percentage >= 70 %}score-good{% elif percentage >= 50 %}score-ok{% else %}score-low{% endif %}">
-                <span class="score-number">{{ percentage }}%</span>
-                <span class="score-label">Score</span>
-            </div>
+            <span class="score-number" id="scoreNumber" data-target="{{ percentage }}">{{ percentage }}%</span>
+            <span class="score-label">Score</span>
             <h1 class="score-title">
-                {% if percentage >= 90 %}🎉 Excellent!
-                {% elif percentage >= 70 %}👏 Good Job!
-                {% elif percentage >= 50 %}📚 Keep Learning!
-                {% else %}💪 Don't Give Up!
+                {% if percentage >= 90 %}Excellent Work
+                {% elif percentage >= 70 %}Good Progress
+                {% elif percentage >= 50 %}Keep Reviewing
+                {% else %}Worth Another Look
                 {% endif %}
             </h1>
+            <div class="score-result-bar" aria-label="Score breakdown: {{ score }} correct out of {{ total }}">
+                <div class="score-bar-correct" style="width: {{ correct_pct }}%;"></div>
+                <div class="score-bar-wrong" style="width: {{ wrong_pct }}%;"></div>
+            </div>
         </div>
 
-        <!-- Stats Grid -->
         <div class="score-stats">
             <div class="score-stat-card stat-correct">
-                <i class="fas fa-check-circle"></i>
-                <div class="stat-info">
+                <svg class="icon" style="color: var(--success);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <div>
                     <span class="stat-value">{{ score }}</span>
                     <span class="stat-label">Correct</span>
                 </div>
             </div>
             <div class="score-stat-card stat-wrong">
-                <i class="fas fa-times-circle"></i>
-                <div class="stat-info">
+                <svg class="icon" style="color: var(--danger);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                <div>
                     <span class="stat-value">{{ total - score }}</span>
                     <span class="stat-label">Incorrect</span>
                 </div>
             </div>
             <div class="score-stat-card stat-total">
-                <i class="fas fa-list"></i>
-                <div class="stat-info">
+                <svg class="icon" style="color: var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                <div>
                     <span class="stat-value">{{ total }}</span>
                     <span class="stat-label">Total</span>
                 </div>
             </div>
         </div>
 
-        <!-- Recommendation -->
         <div class="recommendation-card">
-            <div class="recommendation-icon">
-                <i class="fas fa-robot"></i>
-            </div>
-            <div class="recommendation-content">
-                <h3>AI Recommendation</h3>
-                <p>{{ recommendation }}</p>
+            <svg class="icon" style="color: var(--primary); flex-shrink: 0; margin-top: 2px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            <div>
+                <h3 style="font-size: 1.05rem; margin-bottom: 4px;">Study Recommendation</h3>
+                <p style="margin: 0; color: var(--text-muted);">{{ recommendation }}</p>
             </div>
         </div>
 
-        <!-- Detailed Results -->
         <div class="content-card">
             <div class="content-card-header">
-                <h2><i class="fas fa-list-check"></i> Detailed Answers</h2>
+                <h2>Answer Review</h2>
             </div>
             <div class="content-card-body">
                 {% for r in results %}
-                <div class="answer-review {% if r.is_correct %}answer-correct{% else %}answer-wrong{% endif %}">
-                    <div class="answer-header">
-                        <span class="answer-number">Q{{ loop.index }}</span>
-                        <span class="answer-status">
+                <details class="answer-review {% if r.is_correct %}answer-correct{% else %}answer-wrong{% endif %}" {% if not r.is_correct %}open{% endif %}>
+                    <summary class="answer-summary-row">
+                        <div class="answer-summary-main">
+                            <span class="answer-number">Q{{ loop.index }}</span>
                             {% if r.is_correct %}
-                            <i class="fas fa-check-circle"></i> Correct
+                            <span class="answer-status">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                Correct
+                            </span>
                             {% else %}
-                            <i class="fas fa-times-circle"></i> Incorrect
+                            <span class="answer-status">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                Incorrect
+                            </span>
                             {% endif %}
-                        </span>
-                    </div>
-                    <p class="answer-question">{{ r.question }}</p>
-                    
-                    <div class="answer-options-review">
-                        {% set options = {'A': r.option_a, 'B': r.option_b, 'C': r.option_c, 'D': r.option_d} %}
-                        {% for letter, text in options.items() %}
-                        <div class="option-review 
-                            {% if letter == r.correct_answer %}option-correct{% endif %}
-                            {% if letter == r.user_answer and not r.is_correct %}option-selected-wrong{% endif %}">
-                            <span class="option-letter-review">{{ letter }}</span>
-                            <span>{{ text }}</span>
-                            {% if letter == r.correct_answer %}
-                            <i class="fas fa-check correct-icon"></i>
-                            {% elif letter == r.user_answer and not r.is_correct %}
-                            <i class="fas fa-times wrong-icon"></i>
-                            {% endif %}
+                            <span class="answer-question-preview">{{ r.question }}</span>
                         </div>
-                        {% endfor %}
-                    </div>
+                        <svg class="icon icon-sm" style="color: var(--text-muted); flex-shrink: 0;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                    </summary>
 
-                    {% if r.explanation %}
-                    <div class="answer-explanation">
-                        <i class="fas fa-info-circle"></i>
-                        <span>{{ r.explanation }}</span>
+                    <div class="answer-body">
+                        <div class="answer-options-review">
+                            {% set options = {'A': r.option_a, 'B': r.option_b, 'C': r.option_c, 'D': r.option_d} %}
+                            {% for letter, text in options.items() %}
+                            <div class="option-review {% if letter == r.correct_answer %}option-correct{% endif %} {% if letter == r.user_answer and not r.is_correct %}option-selected-wrong{% endif %}">
+                                <span class="option-letter-review">{{ letter }}</span>
+                                <span>{{ text }}</span>
+                                {% if letter == r.correct_answer %}
+                                <svg class="icon icon-sm correct-icon" style="margin-left: auto;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                                {% elif letter == r.user_answer and not r.is_correct %}
+                                <svg class="icon icon-sm wrong-icon" style="margin-left: auto;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+
+                        {% if r.explanation %}
+                        <div class="answer-explanation">
+                            <span>{{ r.explanation }}</span>
+                        </div>
+                        {% endif %}
+
+                        {% if r.source_timestamp_sec is not none %}
+                        <div class="answer-watch-wrap">
+                            <a href="{{ url_for('result', video_id=video.id) }}?t={{ r.source_timestamp_sec }}" class="watch-part-link">
+                                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                                Watch this part ({{ r.source_timestamp_sec | mmss }})
+                            </a>
+                        </div>
+                        {% endif %}
                     </div>
-                    {% endif %}
-                </div>
+                </details>
                 {% endfor %}
             </div>
         </div>
 
-        <!-- Action Buttons -->
         <div class="score-actions">
             <a href="{{ url_for('quiz', video_id=video.id) }}" class="btn btn-primary">
-                <i class="fas fa-redo"></i> Retake Quiz
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Retake Quiz
             </a>
             <a href="{{ url_for('result', video_id=video.id) }}" class="btn btn-outline">
-                <i class="fas fa-file-alt"></i> View Summary
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                Back to Results
+            </a>
+            <a href="{{ url_for('export_pdf', video_id=video.id, quiz=1) }}" class="btn btn-outline">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                Download Study + Quiz PDF
             </a>
             <a href="{{ url_for('history') }}" class="btn btn-outline">
-                <i class="fas fa-clock-rotate-left"></i> History
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                View History
             </a>
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const scoreEl = document.getElementById('scoreNumber');
+    if (!scoreEl) return;
+    const target = Number(scoreEl.getAttribute('data-target')) || 0;
+    if (prefersReducedMotion() || target <= 0) {
+        scoreEl.textContent = Math.round(target) + '%';
+        return;
+    }
+    const durationMs = 600;
+    const startTime = performance.now();
+    function tick(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        scoreEl.textContent = Math.round(target * eased) + '%';
+        if (progress < 1) {
+            requestAnimationFrame(tick);
+        } else {
+            scoreEl.textContent = Math.round(target) + '%';
+        }
+    }
+    scoreEl.textContent = '0%';
+    requestAnimationFrame(tick);
+});
+</script>
 {% endblock %}
